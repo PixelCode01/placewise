@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PlaceWise{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f6fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .sidebar {
+            min-height: 100vh;
+            background: #2c3e50;
+            padding-top: 1rem;
+        }
+        .sidebar a {
+            color: #bdc3c7;
+            padding: 10px 20px;
+            display: block;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            color: #fff;
+            background: #34495e;
+        }
+        .sidebar .brand {
+            color: #ecf0f1;
+            font-size: 1.3rem;
+            font-weight: 600;
+            padding: 10px 20px 20px;
+            border-bottom: 1px solid #34495e;
+            margin-bottom: 10px;
+        }
+        .main-content {
+            padding: 25px;
+        }
+        .stat-card {
+            border: none;
+            border-radius: 8px;
+            padding: 20px;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+        .stat-card h3 {
+            font-size: 2rem;
+            margin: 0;
+        }
+        .stat-card p {
+            margin: 0;
+            opacity: 0.85;
+            font-size: 0.9rem;
+        }
+        .bg-stat-1 { background: #3498db; }
+        .bg-stat-2 { background: #2ecc71; }
+        .bg-stat-3 { background: #e67e22; }
+        .bg-stat-4 { background: #9b59b6; }
+        .bg-stat-5 { background: #1abc9c; }
+        .bg-stat-6 { background: #e74c3c; }
+        .card {
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .table th {
+            font-weight: 600;
+            font-size: 0.88rem;
+            text-transform: uppercase;
+            color: #666;
+        }
+        .badge-applied { background-color: #3498db; }
+        .badge-shortlisted { background-color: #f39c12; }
+        .badge-selected { background-color: #27ae60; }
+        .badge-rejected { background-color: #e74c3c; }
+        .badge-pending { background-color: #95a5a6; }
+        .badge-approved { background-color: #27ae60; }
+        .badge-closed { background-color: #7f8c8d; }
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+        }
+        .login-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 40px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+        .form-label {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% block body %}
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar d-none d-md-block p-0">
+                <div class="brand">
+                    <i class="bi bi-briefcase-fill"></i> PlaceWise
+                </div>
+                {% block sidebar %}{% endblock %}
+                <hr style="border-color: #34495e; margin: 10px 15px;">
+                <a href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-left"></i> Logout</a>
+            </div>
+
+            <!-- Main area -->
+            <div class="col-md-10 offset-md-2 main-content">
+                <!-- top nav for mobile -->
+                <nav class="navbar navbar-light d-md-none mb-3" style="background:#2c3e50; border-radius:8px;">
+                    <div class="container-fluid">
+                        <span class="navbar-brand text-white"><i class="bi bi-briefcase-fill"></i> PlaceWise</span>
+                        <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav">
+                            <i class="bi bi-list"></i>
+                        </button>
+                    </div>
+                    <div class="collapse w-100" id="mobileNav">
+                        <div class="p-2">
+                            {% block mobile_nav %}{% endblock %}
+                            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-light btn-sm mt-2 w-100">Logout</a>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+    {% endblock %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Edit Drive - PlaceWise{% endblock %}
+
+{% block sidebar %}
+<a href="{{ url_for('company.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+<a href="{{ url_for('company.profile') }}"><i class="bi bi-building"></i> Profile</a>
+<a href="{{ url_for('company.create_drive') }}"><i class="bi bi-plus-circle"></i> New Drive</a>
+{% endblock %}
+
+{% block content %}
+<h4 class="mb-4">Edit Placement Drive</h4>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('company.edit_drive', drive_id=drive['id']) }}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Job Title *</label>
+                    <input type="text" name="job_title" class="form-control" value="{{ drive['job_title'] }}" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Package (CTC)</label>
+                    <input type="text" name="package" class="form-control" value="{{ drive['package'] or '' }}">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Job Description</label>
+                <textarea name="job_description" class="form-control" rows="4">{{ drive['job_description'] or '' }}</textarea>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Location</label>
+                    <input type="text" name="location" class="form-control" value="{{ drive['location'] or '' }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Job Type</label>
+                    <select name="job_type" class="form-select">
+                        <option value="Full-time" {% if drive['job_type'] == 'Full-time' %}selected{% endif %}>Full-time</option>
+                        <option value="Internship" {% if drive['job_type'] == 'Internship' %}selected{% endif %}>Internship</option>
+                        <option value="Part-time" {% if drive['job_type'] == 'Part-time' %}selected{% endif %}>Part-time</option>
+                        <option value="Contract" {% if drive['job_type'] == 'Contract' %}selected{% endif %}>Contract</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Max Positions</label>
+                    <input type="number" name="max_positions" class="form-control" value="{{ drive['max_positions'] }}" min="1">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Eligibility Criteria</label>
+                <textarea name="eligibility_criteria" class="form-control" rows="2">{{ drive['eligibility_criteria'] or '' }}</textarea>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Minimum CGPA</label>
+                    <input type="number" name="min_cgpa" class="form-control" step="0.1" min="0" max="10" value="{{ drive['min_cgpa'] or 0 }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Eligible Departments</label>
+                    <input type="text" name="eligible_departments" class="form-control" value="{{ drive['eligible_departments'] or '' }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Application Deadline</label>
+                    <input type="date" name="application_deadline" class="form-control" value="{{ drive['application_deadline'] or '' }}">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Drive Date</label>
+                <input type="date" name="drive_date" class="form-control" value="{{ drive['drive_date'] or '' }}">
+            </div>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="{{ url_for('company.view_drive', drive_id=drive['id']) }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

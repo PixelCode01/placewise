@@ -1,0 +1,238 @@
+import os
+from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
+from flask_login import login_required, current_user
+from functools import wraps
+from werkzeug.utils import secure_filename
+from database import get_db
+
+student_bp = Blueprint('student', __name__)
+
+ALLOWED_EXTENSIONS = {'pdf', 'doc', 'docx'}
+
+
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def student_required(f):
+    @wraps(f)
+    @login_required
+    def decorated(*args, **kwargs):
+        if current_user.role != 'student':
+            flash('Access denied.', 'danger')
+            return redirect(url_for('auth.login'))
+        return f(*args, **kwargs)
+    return decorated
+
+
+@student_bp.route('/dashboard')
+@student_required
+def dashboard():
+    db = get_db()
+    student = db.execute('SELECT * FROM student WHERE id = ?', (current_user.id,)).fetchone()
+
+    # open drives
+    approved_drives = db.execute('''
+        SELECT pd.*, c.company_name,
+        (SELECT COUNT(*) FROM application WHERE drive_id = pd.id) as app_count
+        FROM placement_drive pd
+        JOIN company c ON pd.company_id = c.id
+        WHERE pd.status = 'approved'
+        ORDER BY pd.created_at DESC
+    ''').fetchall()
+
+    # my applications
+    my_applications = db.execute('''
+        SELECT a.*, pd.job_title, c.company_name, pd.package, pd.location
+        FROM application a
+        JOIN placement_drive pd ON a.drive_id = pd.id
+        JOIN company c ON pd.company_id = c.id
+        WHERE a.student_id = ?
+        ORDER BY a.application_date DESC
+    ''', (current_user.id,)).fetchall()
+
+    applied_drive_ids = [a['drive_id'] for a in my_applications]
+
+    total_applied = len(my_applications)
+    shortlisted = sum(1 for a in my_applications if a['status'] == 'shortlisted')
+    selected = sum(1 for a in my_applications if a['status'] == 'selected')
+
+    return render_template('student/dashboard.html',
+                           student=student,
+                           drives=approved_drives,
+                           applications=my_applications,
+                           applied_drive_ids=applied_drive_ids,
+                           total_applied=total_applied,
+                           shortlisted=shortlisted,
+                           selected=selected)
+
+
+@student_bp.route('/profile', methods=['GET', 'POST'])
+@student_required
+def profile():
+    db = get_db()
+    if request.method == 'POST':
+        name = request.form.get('name', '').strip()
+        phone = request.form.get('phone', '').strip()
+        department = request.form.get('department', '').strip()
+        year = request.form.get('year_of_study', '')
+        cgpa = request.form.get('cgpa', '')
+        skills = request.form.get('skills', '').strip()
+        address = request.form.get('address', '').strip()
+
+        try:
+            year_int = int(year) if year else None
+        except ValueError:
+            year_int = None
+        try:
+            cgpa_float = float(cgpa) if cgpa else None
+        except ValueError:
+            cgpa_float = None
+
+        # resume upload
+        resume_path = None
+        if 'resume' in request.files:
+            file = request.files['resume']
+            if file and file.filename and allowed_file(file.filename):
+                filename = secure_filename(f"resume_{current_user.id}_{file.filename}")
+                filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
+                file.save(filepath)
+                resume_path = filename
+
+        if resume_path:
+            db.execute('''
+                UPDATE student SET name=?, phone=?, department=?, year_of_study=?,
+                cgpa=?, skills=?, address=?, resume_path=? WHERE id=?
+            ''', (name, phone, department, year_int, cgpa_float, skills, address, resume_path, current_user.id))
+        else:
+            db.execute('''
+                UPDATE student SET name=?, phone=?, department=?, year_of_study=?,
+                cgpa=?, skills=?, address=? WHERE id=?
+            ''', (name, phone, department, year_int, cgpa_float, skills, address, current_user.id))
+
+        db.commit()
+        flash('Profile updated.', 'success')
+        return redirect(url_for('student.profile'))
+
+    student = db.execute('SELECT * FROM student WHERE id = ?', (current_user.id,)).fetchone()
+    return render_template('student/profile.html', student=student)
+
+
+@student_bp.route('/drives')
+@student_required
+def drives():
+    db = get_db()
+    search = request.args.get('search', '').strip()
+
+    query = '''
+        SELECT pd.*, c.company_name,
+        (SELECT COUNT(*) FROM application WHERE drive_id = pd.id) as app_count
+        FROM placement_drive pd
+        JOIN company c ON pd.company_id = c.id
+        WHERE pd.status = 'approved'
+    '''
+    params = []
+    if search:
+        query += ' AND (pd.job_title LIKE ? OR c.company_name LIKE ? OR pd.location LIKE ?)'
+        params.extend(['%' + search + '%'] * 3)
+    query += ' ORDER BY pd.created_at DESC'
+
+    drives_list = db.execute(query, params).fetchall()
+
+    # already applied drives
+    applied = db.execute('SELECT drive_id FROM application WHERE student_id = ?',
+                         (current_user.id,)).fetchall()
+    applied_ids = [r['drive_id'] for r in applied]
+
+    return render_template('student/drives.html', drives=drives_list, applied_ids=applied_ids, search=search)
+
+
+@student_bp.route('/drive/<int:drive_id>')
+@student_required
+def view_drive(drive_id):
+    db = get_db()
+    drive = db.execute('''
+        SELECT pd.*, c.company_name, c.website, c.industry
+        FROM placement_drive pd
+        JOIN company c ON pd.company_id = c.id
+        WHERE pd.id = ? AND pd.status = 'approved'
+    ''', (drive_id,)).fetchone()
+
+    if not drive:
+        flash('Drive not found or not yet approved.', 'danger')
+        return redirect(url_for('student.drives'))
+
+    # already applied?
+    existing = db.execute('SELECT id FROM application WHERE student_id = ? AND drive_id = ?',
+                          (current_user.id, drive_id)).fetchone()
+    has_applied = existing is not None
+
+    return render_template('student/view_drive.html', drive=drive, has_applied=has_applied)
+
+
+@student_bp.route('/drive/<int:drive_id>/apply', methods=['POST'])
+@student_required
+def apply_drive(drive_id):
+    db = get_db()
+
+    # check drive is open
+    drive = db.execute("SELECT * FROM placement_drive WHERE id = ? AND status = 'approved'",
+                       (drive_id,)).fetchone()
+    if not drive:
+        flash('This drive is not available for applications.', 'danger')
+        return redirect(url_for('student.drives'))
+
+    # no double applying
+    existing = db.execute('SELECT id FROM application WHERE student_id = ? AND drive_id = ?',
+                          (current_user.id, drive_id)).fetchone()
+    if existing:
+        flash('You have already applied for this drive.', 'warning')
+        return redirect(url_for('student.drives'))
+
+    # cgpa check
+    student = db.execute('SELECT cgpa FROM student WHERE id = ?', (current_user.id,)).fetchone()
+    # print(student['cgpa'], drive['min_cgpa'])  # debug
+    if drive['min_cgpa'] and student['cgpa'] and student['cgpa'] < drive['min_cgpa']:
+        flash(f"You do not meet the minimum CGPA requirement of {drive['min_cgpa']}.", 'danger')
+        return redirect(url_for('student.view_drive', drive_id=drive_id))
+
+    db.execute('''
+        INSERT INTO application (student_id, drive_id, status)
+        VALUES (?, ?, 'applied')
+    ''', (current_user.id, drive_id))
+    db.commit()
+    flash('Application submitted successfully!', 'success')
+    return redirect(url_for('student.applications'))
+
+
+@student_bp.route('/applications')
+@student_required
+def applications():
+    db = get_db()
+    apps = db.execute('''
+        SELECT a.*, pd.job_title, pd.package, pd.location, pd.job_type,
+               c.company_name, pd.status as drive_status
+        FROM application a
+        JOIN placement_drive pd ON a.drive_id = pd.id
+        JOIN company c ON pd.company_id = c.id
+        WHERE a.student_id = ?
+        ORDER BY a.application_date DESC
+    ''', (current_user.id,)).fetchall()
+    return render_template('student/applications.html', applications=apps)
+
+
+@student_bp.route('/history')
+@student_required
+def history():
+    db = get_db()
+    # past applications
+    past = db.execute('''
+        SELECT a.*, pd.job_title, pd.package, pd.location, pd.drive_date,
+               c.company_name, pd.status as drive_status
+        FROM application a
+        JOIN placement_drive pd ON a.drive_id = pd.id
+        JOIN company c ON pd.company_id = c.id
+        WHERE a.student_id = ?
+        ORDER BY pd.drive_date DESC, a.application_date DESC
+    ''', (current_user.id,)).fetchall()
+    return render_template('student/history.html', history=past)

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Browse Drives - PlaceWise{% endblock %}
+
+{% block sidebar %}
+<a href="{{ url_for('student.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+<a href="{{ url_for('student.drives') }}" class="active"><i class="bi bi-megaphone"></i> Browse Drives</a>
+<a href="{{ url_for('student.applications') }}"><i class="bi bi-file-earmark-text"></i> My Applications</a>
+<a href="{{ url_for('student.history') }}"><i class="bi bi-clock-history"></i> History</a>
+<a href="{{ url_for('student.profile') }}"><i class="bi bi-person"></i> Profile</a>
+{% endblock %}
+
+{% block content %}
+<h4 class="mb-4">Available Placement Drives</h4>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('student.drives') }}" class="row g-2 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label">Search</label>
+                <input type="text" name="search" class="form-control" value="{{ search }}" placeholder="Search by job title, company, or location">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Search</button>
+            </div>
+            <div class="col-md-2">
+                <a href="{{ url_for('student.drives') }}" class="btn btn-outline-secondary w-100">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    {% for d in drives %}
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="card-title mb-1">{{ d['job_title'] }}</h5>
+                        <p class="text-muted mb-2">{{ d['company_name'] }}</p>
+                    </div>
+                    {% if d['job_type'] %}
+                    <span class="badge bg-info">{{ d['job_type'] }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="row mb-2">
+                    {% if d['package'] %}
+                    <div class="col-6"><small><i class="bi bi-cash"></i> {{ d['package'] }}</small></div>
+                    {% endif %}
+                    {% if d['location'] %}
+                    <div class="col-6"><small><i class="bi bi-geo-alt"></i> {{ d['location'] }}</small></div>
+                    {% endif %}
+                </div>
+
+                {% if d['min_cgpa'] and d['min_cgpa'] > 0 %}
+                <p class="mb-1"><small>Min CGPA: {{ d['min_cgpa'] }}</small></p>
+                {% endif %}
+                {% if d['eligible_departments'] %}
+                <p class="mb-1"><small>Dept: {{ d['eligible_departments'] }}</small></p>
+                {% endif %}
+                {% if d['application_deadline'] %}
+                <p class="mb-2"><small><i class="bi bi-calendar"></i> Deadline: {{ d['application_deadline'] }}</small></p>
+                {% endif %}
+
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <a href="{{ url_for('student.view_drive', drive_id=d['id']) }}" class="btn btn-sm btn-outline-primary">View Details</a>
+                    {% if d['id'] in applied_ids %}
+                    <span class="badge bg-secondary">Already Applied</span>
+                    {% else %}
+                    <form method="POST" action="{{ url_for('student.apply_drive', drive_id=d['id']) }}">
+                        <button class="btn btn-sm btn-success">Apply Now</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center text-muted py-4">
+                No placement drives available right now.
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

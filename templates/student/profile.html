@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}My Profile - PlaceWise{% endblock %}
+
+{% block sidebar %}
+<a href="{{ url_for('student.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+<a href="{{ url_for('student.drives') }}"><i class="bi bi-megaphone"></i> Browse Drives</a>
+<a href="{{ url_for('student.applications') }}"><i class="bi bi-file-earmark-text"></i> My Applications</a>
+<a href="{{ url_for('student.history') }}"><i class="bi bi-clock-history"></i> History</a>
+<a href="{{ url_for('student.profile') }}" class="active"><i class="bi bi-person"></i> Profile</a>
+{% endblock %}
+
+{% block content %}
+<h4 class="mb-4">My Profile</h4>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('student.profile') }}" enctype="multipart/form-data">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="name" class="form-control" value="{{ student['name'] }}" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Email (cannot change)</label>
+                    <input type="email" class="form-control" value="{{ student['email'] }}" disabled>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Roll Number (cannot change)</label>
+                    <input type="text" class="form-control" value="{{ student['roll_number'] or '' }}" disabled>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Phone</label>
+                    <input type="text" name="phone" class="form-control" value="{{ student['phone'] or '' }}">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Department</label>
+                    <select name="department" class="form-select">
+                        <option value="">-- Select --</option>
+                        {% for dept in ['CSE', 'ECE', 'ME', 'EE', 'CE', 'IT', 'Other'] %}
+                        <option value="{{ dept }}" {% if student['department'] == dept %}selected{% endif %}>{{ dept }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Year of Study</label>
+                    <select name="year_of_study" class="form-select">
+                        <option value="">-- Select --</option>
+                        {% for y in [1, 2, 3, 4] %}
+                        <option value="{{ y }}" {% if student['year_of_study'] == y %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">CGPA</label>
+                    <input type="number" name="cgpa" class="form-control" step="0.01" min="0" max="10" value="{{ student['cgpa'] or '' }}">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Skills</label>
+                <textarea name="skills" class="form-control" rows="2" placeholder="e.g. Python, Java, SQL">{{ student['skills'] or '' }}</textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Address</label>
+                <input type="text" name="address" class="form-control" value="{{ student['address'] or '' }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Resume (PDF, DOC, DOCX - max 5MB)</label>
+                {% if student['resume_path'] %}
+                <p class="text-muted mb-1" style="font-size:0.85rem;">
+                    Current: <a href="{{ url_for('static', filename='uploads/' + student['resume_path']) }}" target="_blank">{{ student['resume_path'] }}</a>
+                </p>
+                {% endif %}
+                <input type="file" name="resume" class="form-control" accept=".pdf,.doc,.docx">
+            </div>
+            <button type="submit" class="btn btn-primary">Update Profile</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

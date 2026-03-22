@@ -47,7 +47,8 @@
             </div>
             <div class="col-md-6">
                 <p><strong>Industry:</strong> {{ company['industry'] or '-' }}</p>
-                <p><strong>Status:</strong> <span class="badge badge-{{ company['approval_status'] }}">{{ company['approval_status']|capitalize }}</span></p>
+                <p><strong>Status:</strong> <span class="badge badge-{{ company['approval_status'] }}">{{
+                        company['approval_status']|capitalize }}</span></p>
             </div>
         </div>
     </div>
@@ -56,7 +57,8 @@
 <!-- Drives List -->
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h5 class="mb-0">Your Placement Drives</h5>
-    <a href="{{ url_for('company.create_drive') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus"></i> Create Drive</a>
+    <a href="{{ url_for('company.create_drive') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus"></i> Create
+        Drive</a>
 </div>
 
 <div class="card">
@@ -78,21 +80,25 @@
                     {% for d in drives %}
                     <tr>
                         <td>{{ d['id'] }}</td>
-                        <td><a href="{{ url_for('company.view_drive', drive_id=d['id']) }}">{{ d['job_title'] }}</a></td>
+                        <td><a href="{{ url_for('company.view_drive', drive_id=d['id']) }}">{{ d['job_title'] }}</a>
+                        </td>
                         <td>{{ d['package'] or '-' }}</td>
                         <td>{{ d['application_deadline'] or '-' }}</td>
                         <td>{{ d['applicant_count'] }}</td>
                         <td><span class="badge badge-{{ d['status'] }}">{{ d['status']|capitalize }}</span></td>
                         <td>
                             <div class="d-flex gap-1 flex-wrap">
-                                <a href="{{ url_for('company.edit_drive', drive_id=d['id']) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <a href="{{ url_for('company.edit_drive', drive_id=d['id']) }}"
+                                    class="btn btn-sm btn-outline-primary">Edit</a>
                                 {% if d['status'] == 'approved' %}
-                                <form method="POST" action="{{ url_for('company.close_drive', drive_id=d['id']) }}" style="display:inline;">
+                                <form method="POST" action="{{ url_for('company.close_drive', drive_id=d['id']) }}"
+                                    style="display:inline;">
                                     <button class="btn btn-sm btn-outline-secondary">Close</button>
                                 </form>
                                 {% endif %}
-                                <form method="POST" action="{{ url_for('company.delete_drive', drive_id=d['id']) }}" style="display:inline;"
-                                      onsubmit="return confirm('Delete this drive?');">
+                                <form method="POST" action="{{ url_for('company.delete_drive', drive_id=d['id']) }}"
+                                    style="display:inline;"
+                                    onsubmit="return confirm('Delete this drive? All applicant data will be permanently lost.');">
                                     <button class="btn btn-sm btn-outline-danger">Delete</button>
                                 </form>
                             </div>
@@ -100,7 +106,8 @@
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="7" class="text-center text-muted py-3">No drives created yet. <a href="{{ url_for('company.create_drive') }}">Create one</a></td>
+                        <td colspan="7" class="text-center text-muted py-3">No drives created yet. <a
+                                href="{{ url_for('company.create_drive') }}">Create one</a></td>
                     </tr>
                     {% endfor %}
                 </tbody>

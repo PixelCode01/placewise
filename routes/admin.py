@@ -373,3 +373,18 @@ def reports():
     ''').fetchall()
     
     return render_template('admin/reports.html', placed=placed_students, dept_stats=dept_stats)
+
+@admin_bp.route('/change-password', methods=['POST'])
+@admin_required
+def change_password():
+    from werkzeug.security import generate_password_hash
+    db = get_db()
+    new_password = request.form.get('new_password')
+    if new_password:
+        hashed = generate_password_hash(new_password)
+        db.execute('UPDATE admin SET password_hash = ? WHERE id = ?', (hashed, current_user.id))
+        db.commit()
+        flash('Password changed successfully', 'success')
+    else:
+        flash('Password cannot be empty', 'danger')
+    return redirect(url_for('admin.dashboard'))

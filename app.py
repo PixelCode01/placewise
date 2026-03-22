@@ -84,6 +84,10 @@ app.register_blueprint(student_bp, url_prefix='/student')
 def index():
     return redirect(url_for('auth.login'))
 
+@app.route('/uploads/<filename>')
+def uploaded_file(filename):
+    from flask import send_from_directory
+    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
 
 @app.route('/favicon.ico')
 def favicon():

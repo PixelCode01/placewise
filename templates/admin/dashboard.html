@@ -113,4 +113,18 @@
         </div>
     </div>
 </div>
+
+<div class="card mt-4">
+    <div class="card-header bg-white">
+        <h6 class="mb-0">Admin Settings</h6>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('admin.change_password') }}">
+            <div class="input-group" style="max-width: 400px;">
+                <input type="password" name="new_password" class="form-control" placeholder="New Admin Password" required>
+                <button class="btn btn-warning" type="submit">Change Password</button>
+            </div>
+        </form>
+    </div>
+</div>
 {% endblock %}

@@ -207,24 +207,32 @@ def apply_drive(drive_id):
 
     # cgpa check
     student = db.execute('SELECT department, cgpa FROM student WHERE id = ?', (current_user.id,)).fetchone()
-    # print(student['cgpa'], drive['min_cgpa'])  # debug
-    if drive['min_cgpa'] and student['cgpa'] and student['cgpa'] < drive['min_cgpa']:
-        flash(f"You do not meet the minimum CGPA requirement of {drive['min_cgpa']}.", 'danger')
-        return redirect(url_for('student.view_drive', drive_id=drive_id))
+    if drive['min_cgpa']:
+        if student['cgpa'] is None:
+            flash("Please update your profile with your CGPA before applying.", 'danger')
+            return redirect(url_for('student.view_drive', drive_id=drive_id))
+        elif student['cgpa'] < float(drive['min_cgpa']):
+            flash(f"You do not meet the minimum CGPA requirement of {drive['min_cgpa']}.", 'danger')
+            return redirect(url_for('student.view_drive', drive_id=drive_id))
 
     # deadline check
-    from datetime import date
+    from datetime import datetime
     if drive['application_deadline']:
         try:
-            deadline = date.fromisoformat(drive['application_deadline'])
-            if date.today() > deadline:
-                flash('The deadline for this placement drive has passed.', 'danger')
+            deadline = datetime.strptime(drive['application_deadline'], "%Y-%m-%d").date()
+            if datetime.now().date() > deadline:
+                flash("The deadline for this placement drive has passed.", 'danger')
                 return redirect(url_for('student.view_drive', drive_id=drive_id))
         except ValueError:
-            pass # ignore invalid date format
+            # Maybe fallback or robust parsing
+            flash("Invalid deadline format in drive. Contact admin.", 'danger')
+            return redirect(url_for('student.view_drive', drive_id=drive_id))
 
     # department check
     if drive['eligible_departments']:
+        if not student['department']:
+            flash("Please update your department in profile before applying.", 'danger')
+            return redirect(url_for('student.view_drive', drive_id=drive_id))
         allowed_deps = [d.strip().lower() for d in drive['eligible_departments'].split(',')]
         if student['department'].lower() not in allowed_deps and 'any' not in allowed_deps and 'all' not in allowed_deps:
             flash(f"Your department ({student['department']}) is not eligible for this drive.", 'danger')
@@ -258,15 +266,4 @@ def applications():
 @student_bp.route('/history')
 @student_required
 def history():
-    db = get_db()
-    # past applications
-    past = db.execute('''
-        SELECT a.*, pd.job_title, pd.package, pd.location, pd.drive_date,
-               c.company_name, pd.status as drive_status
-        FROM application a
-        JOIN placement_drive pd ON a.drive_id = pd.id
-        JOIN company c ON pd.company_id = c.id
-        WHERE a.student_id = ?
-        ORDER BY pd.drive_date DESC, a.application_date DESC
-    ''', (current_user.id,)).fetchall()
-    return render_template('student/history.html', history=past)
+    return redirect(url_for('student.applications'))

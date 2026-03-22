@@ -73,7 +73,7 @@
                         <td>{{ a['phone'] or '-' }}</td>
                         <td>
                             {% if a['resume_path'] %}
-                            <a href="{{ url_for('static', filename='uploads/' + a['resume_path']) }}" target="_blank" class="btn btn-sm btn-outline-info">View</a>
+                            <a href="{{ url_for('uploaded_file', filename=a['resume_path']) }}" target="_blank" class="btn btn-sm btn-outline-info">View</a>
                             {% else %}
                             -
                             {% endif %}

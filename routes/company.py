@@ -158,12 +158,12 @@ def edit_drive(drive_id):
         db.execute('''
             UPDATE placement_drive SET job_title=?, job_description=?, package=?, location=?,
             job_type=?, eligibility_criteria=?, min_cgpa=?, eligible_departments=?,
-            application_deadline=?, drive_date=?, max_positions=? WHERE id=? AND company_id=?
+            application_deadline=?, drive_date=?, max_positions=?, status='pending' WHERE id=? AND company_id=?
         ''', (job_title, job_description, package, location, job_type,
               eligibility_criteria, min_cgpa_val, eligible_departments, deadline, drive_date, max_pos,
               drive_id, current_user.id))
         db.commit()
-        flash('Drive updated.', 'success')
+        flash('Drive updated and sent for admin review.', 'success')
         return redirect(url_for('company.view_drive', drive_id=drive_id))
 
     return render_template('company/edit_drive.html', drive=drive)

@@ -85,6 +85,12 @@ def index():
     return redirect(url_for('auth.login'))
 
 
+@app.route('/favicon.ico')
+def favicon():
+    import urllib.parse
+    return app.response_class(b"", content_type="image/x-icon")
+
+
 @app.teardown_appcontext
 def close_connection(exception):
     db = g.pop('db', None)

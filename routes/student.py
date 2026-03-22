@@ -123,6 +123,8 @@ def profile():
 def drives():
     db = get_db()
     search = request.args.get('search', '').strip()
+    job_type = request.args.get('job_type', '').strip()
+    sort_by = request.args.get('sort', '').strip()
 
     query = '''
         SELECT pd.*, c.company_name,
@@ -132,10 +134,23 @@ def drives():
         WHERE pd.status = 'approved'
     '''
     params = []
+    
     if search:
         query += ' AND (pd.job_title LIKE ? OR c.company_name LIKE ? OR pd.location LIKE ?)'
         params.extend(['%' + search + '%'] * 3)
-    query += ' ORDER BY pd.created_at DESC'
+        
+    if job_type:
+        query += ' AND pd.job_type = ?'
+        params.append(job_type)
+        
+    if sort_by == 'cgpa_asc':
+        query += ' ORDER BY pd.min_cgpa ASC'
+    elif sort_by == 'deadline_asc':
+        query += ' ORDER BY pd.application_deadline ASC'
+    elif sort_by == 'package_desc':
+        query += ' ORDER BY CAST(pd.package AS REAL) DESC'
+    else:
+        query += ' ORDER BY pd.created_at DESC'
 
     drives_list = db.execute(query, params).fetchall()
 
@@ -144,7 +159,8 @@ def drives():
                          (current_user.id,)).fetchall()
     applied_ids = [r['drive_id'] for r in applied]
 
-    return render_template('student/drives.html', drives=drives_list, applied_ids=applied_ids, search=search)
+    return render_template('student/drives.html', drives=drives_list, applied_ids=applied_ids, 
+                           search=search, job_type=job_type, sort=sort_by)
 
 
 @student_bp.route('/drive/<int:drive_id>')

@@ -319,3 +319,57 @@ def applications():
     query += ' ORDER BY a.application_date DESC'
     apps = db.execute(query, params).fetchall()
     return render_template('admin/applications.html', applications=apps, status_filter=status_filter)
+
+
+@admin_bp.route('/companies/bulk-action', methods=['POST'])
+@admin_required
+def bulk_company_action():
+    db = get_db()
+    action = request.form.get('action')
+    company_ids = request.form.getlist('company_ids')
+    
+    if not company_ids:
+        flash('No companies selected.', 'warning')
+        return redirect(url_for('admin.companies'))
+        
+    if action == 'approve':
+        placeholders = ','.join(['?'] * len(company_ids))
+        db.execute(f"UPDATE company SET approval_status = 'approved' WHERE id IN ({placeholders})", company_ids)
+        db.commit()
+        flash(f'Successfully approved {len(company_ids)} companies.', 'success')
+    elif action == 'reject':
+        placeholders = ','.join(['?'] * len(company_ids))
+        db.execute(f"UPDATE company SET approval_status = 'rejected' WHERE id IN ({placeholders})", company_ids)
+        db.commit()
+        flash(f'Successfully rejected {len(company_ids)} companies.', 'info')
+        
+    return redirect(url_for('admin.companies'))
+
+
+@admin_bp.route('/reports')
+@admin_required
+def reports():
+    db = get_db()
+    
+    # Placed Students
+    placed_students = db.execute('''
+        SELECT s.name, s.roll_number, s.department, pd.job_title, pd.package, c.company_name
+        FROM application a
+        JOIN student s ON a.student_id = s.id
+        JOIN placement_drive pd ON a.drive_id = pd.id
+        JOIN company c ON pd.company_id = c.id
+        WHERE a.status = 'selected'
+        ORDER BY s.department, s.name
+    ''').fetchall()
+    
+    # Selection by Department
+    dept_stats = db.execute('''
+        SELECT s.department, COUNT(a.id) as selected_count
+        FROM application a
+        JOIN student s ON a.student_id = s.id
+        WHERE a.status = 'selected'
+        GROUP BY s.department
+        ORDER BY selected_count DESC
+    ''').fetchall()
+    
+    return render_template('admin/reports.html', placed=placed_students, dept_stats=dept_stats)

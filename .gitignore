@@ -5,3 +5,4 @@ placement.db
 static/uploads/*
 !static/uploads/.gitkeep
 .env
+.venv*/

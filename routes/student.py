@@ -190,11 +190,29 @@ def apply_drive(drive_id):
         return redirect(url_for('student.drives'))
 
     # cgpa check
-    student = db.execute('SELECT cgpa FROM student WHERE id = ?', (current_user.id,)).fetchone()
+    student = db.execute('SELECT department, cgpa FROM student WHERE id = ?', (current_user.id,)).fetchone()
     # print(student['cgpa'], drive['min_cgpa'])  # debug
     if drive['min_cgpa'] and student['cgpa'] and student['cgpa'] < drive['min_cgpa']:
         flash(f"You do not meet the minimum CGPA requirement of {drive['min_cgpa']}.", 'danger')
         return redirect(url_for('student.view_drive', drive_id=drive_id))
+
+    # deadline check
+    from datetime import date
+    if drive['application_deadline']:
+        try:
+            deadline = date.fromisoformat(drive['application_deadline'])
+            if date.today() > deadline:
+                flash('The deadline for this placement drive has passed.', 'danger')
+                return redirect(url_for('student.view_drive', drive_id=drive_id))
+        except ValueError:
+            pass # ignore invalid date format
+
+    # department check
+    if drive['eligible_departments']:
+        allowed_deps = [d.strip().lower() for d in drive['eligible_departments'].split(',')]
+        if student['department'].lower() not in allowed_deps and 'any' not in allowed_deps and 'all' not in allowed_deps:
+            flash(f"Your department ({student['department']}) is not eligible for this drive.", 'danger')
+            return redirect(url_for('student.view_drive', drive_id=drive_id))
 
     db.execute('''
         INSERT INTO application (student_id, drive_id, status)

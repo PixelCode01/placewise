@@ -4,7 +4,7 @@ PlaceWise is a placement portal for admin company and student users.
 
 ## Live site
 
-`https://pixel02.pythonanywhere.com/`
+https://pixel02.pythonanywhere.com/
 
 ## What it does
 

@@ -41,11 +41,16 @@
 <div class="card mb-4">
     <div class="card-body">
         <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-8">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="company-mark company-mark-lg">{{ (company['company_name'] or 'C')[0]|upper }}</div>
+                    <div>
                 <p><strong>Company:</strong> {{ company['company_name'] }}</p>
                 <p><strong>Email:</strong> {{ company['email'] }}</p>
+                    </div>
+                </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <p><strong>Industry:</strong> {{ company['industry'] or '-' }}</p>
                 <p><strong>Status:</strong> <span class="badge badge-{{ company['approval_status'] }}">{{
                         company['approval_status']|capitalize }}</span></p>
@@ -106,8 +111,13 @@
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="7" class="text-center text-muted py-3">No drives created yet. <a
-                                href="{{ url_for('company.create_drive') }}">Create one</a></td>
+                        <td colspan="7" class="p-0">
+                            <div class="empty-state">
+                                <img src="{{ url_for('static', filename='illustrations/login-team.jpg') }}" alt="Team planning a hiring drive">
+                                <h5>No drives created yet</h5>
+                                <p><a href="{{ url_for('company.create_drive') }}">Create your first drive</a> and send it for admin approval.</p>
+                            </div>
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>

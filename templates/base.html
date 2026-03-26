@@ -96,6 +96,7 @@
             align-items: center;
             justify-content: center;
             background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            padding: 24px;
         }
         .login-card {
             background: #fff;
@@ -108,6 +109,105 @@
         .form-label {
             font-weight: 500;
             font-size: 0.9rem;
+        }
+        .auth-shell {
+            width: 100%;
+            max-width: 1080px;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+            backdrop-filter: blur(8px);
+        }
+        .auth-visual {
+            position: relative;
+            min-height: 640px;
+            color: #fff;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            background: linear-gradient(180deg, rgba(20, 44, 67, 0.22), rgba(20, 44, 67, 0.78)),
+                url("{{ url_for('static', filename='illustrations/login-team.jpg') }}") center/cover no-repeat;
+        }
+        .auth-visual::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(140deg, rgba(46, 204, 113, 0.12), transparent 45%);
+        }
+        .auth-copy {
+            position: relative;
+            z-index: 1;
+            max-width: 480px;
+        }
+        .auth-copy h1 {
+            font-size: 2.5rem;
+            line-height: 1.1;
+            margin-bottom: 14px;
+        }
+        .auth-copy p {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.86);
+            margin-bottom: 0;
+        }
+        .auth-card-pane {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+            background: #f8fbfd;
+        }
+        .company-mark {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            color: #1d4ed8;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .company-mark-lg {
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            font-size: 1.15rem;
+        }
+        .empty-state {
+            padding: 32px 24px;
+            text-align: center;
+        }
+        .empty-state img {
+            width: min(280px, 100%);
+            border-radius: 18px;
+            object-fit: cover;
+            margin-bottom: 18px;
+            box-shadow: 0 16px 30px rgba(0, 0, 0, 0.12);
+        }
+        .empty-state h5 {
+            margin-bottom: 8px;
+        }
+        .empty-state p {
+            color: #6c757d;
+            margin-bottom: 0;
+        }
+        @media (max-width: 991.98px) {
+            .auth-shell {
+                grid-template-columns: 1fr;
+            }
+            .auth-visual {
+                min-height: 280px;
+                padding: 28px;
+            }
+            .auth-copy h1 {
+                font-size: 2rem;
+            }
         }
     </style>
     {% block extra_css %}{% endblock %}

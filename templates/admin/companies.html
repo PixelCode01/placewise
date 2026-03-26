@@ -77,11 +77,15 @@
                         </td>
                         <td>{{ c['id'] }}</td>
                         <td>
-                            <a href="{{ url_for('admin.view_company', company_id=c['id']) }}">{{ c['company_name']
-                                }}</a>
-                            {% if c['is_blacklisted'] %}
-                            <span class="badge bg-dark ms-1">Blacklisted</span>
-                            {% endif %}
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="company-mark">{{ (c['company_name'] or 'C')[0]|upper }}</div>
+                                <div>
+                                    <a href="{{ url_for('admin.view_company', company_id=c['id']) }}">{{ c['company_name'] }}</a>
+                                    {% if c['is_blacklisted'] %}
+                                    <span class="badge bg-dark ms-1">Blacklisted</span>
+                                    {% endif %}
+                                </div>
+                            </div>
                         </td>
                         <td>{{ c['email'] }}</td>
                         <td>{{ c['hr_name'] or '-' }}</td>
@@ -139,7 +143,13 @@
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="9" class="text-center text-muted py-3">No companies found.</td>
+                        <td colspan="9" class="p-0">
+                            <div class="empty-state">
+                                <img src="{{ url_for('static', filename='illustrations/login-team.jpg') }}" alt="Hiring team waiting for company registrations">
+                                <h5>No companies found</h5>
+                                <p>New company registrations will show up here for review and approval.</p>
+                            </div>
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>

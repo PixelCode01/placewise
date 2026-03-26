@@ -5,6 +5,7 @@
 <a href="{{ url_for('student.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
 <a href="{{ url_for('student.drives') }}" class="active"><i class="bi bi-megaphone"></i> Browse Drives</a>
 <a href="{{ url_for('student.applications') }}"><i class="bi bi-file-earmark-text"></i> My Applications</a>
+<a href="{{ url_for('student.history') }}"><i class="bi bi-clock-history"></i> History</a>
 <a href="{{ url_for('student.profile') }}"><i class="bi bi-person"></i> Profile</a>
 {% endblock %}
 
@@ -50,9 +51,12 @@
         <div class="card h-100">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start">
-                    <div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="company-mark">{{ (d['company_name'] or 'C')[0]|upper }}</div>
+                        <div>
                         <h5 class="card-title mb-1">{{ d['job_title'] }}</h5>
                         <p class="text-muted mb-2">{{ d['company_name'] }}</p>
+                        </div>
                     </div>
                     {% if d['job_type'] %}
                     <span class="badge bg-info">{{ d['job_type'] }}</span>
@@ -94,8 +98,10 @@
     {% else %}
     <div class="col-12">
         <div class="card">
-            <div class="card-body text-center text-muted py-4">
-                No placement drives available right now.
+            <div class="card-body empty-state">
+                <img src="{{ url_for('static', filename='illustrations/student-laptop.jpg') }}" alt="Student looking for placement opportunities">
+                <h5>No placement drives available right now</h5>
+                <p>Check back later after companies post and admin approves new drives.</p>
             </div>
         </div>
     </div>

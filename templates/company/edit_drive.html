@@ -28,6 +28,16 @@
                 <textarea name="job_description" class="form-control" rows="4">{{ drive['job_description'] or '' }}</textarea>
             </div>
             <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Required Skills</label>
+                    <input type="text" name="required_skills" class="form-control" value="{{ drive['required_skills'] or '' }}">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Experience Required</label>
+                    <input type="text" name="experience_required" class="form-control" value="{{ drive['experience_required'] or '' }}">
+                </div>
+            </div>
+            <div class="row">
                 <div class="col-md-4 mb-3">
                     <label class="form-label">Location</label>
                     <input type="text" name="location" class="form-control" value="{{ drive['location'] or '' }}">

@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from functools import wraps
 from database import get_db
+from routes.auth import normalize_website
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -64,8 +65,8 @@ def companies():
     params = []
 
     if search:
-        query += ' AND (company_name LIKE ? OR email LIKE ? OR CAST(id AS TEXT) LIKE ?)'
-        params.extend(['%' + search + '%'] * 3)
+        query += ' AND (company_name LIKE ? OR email LIKE ? OR industry LIKE ? OR CAST(id AS TEXT) LIKE ?)'
+        params.extend(['%' + search + '%'] * 4)
     if status_filter:
         query += ' AND approval_status = ?'
         params.append(status_filter)
@@ -152,6 +153,54 @@ def view_company(company_id):
     return render_template('admin/view_company.html', company=company, drives=drives)
 
 
+@admin_bp.route('/company/<int:company_id>/edit', methods=['GET', 'POST'])
+@admin_required
+def edit_company(company_id):
+    db = get_db()
+    company = db.execute('SELECT * FROM company WHERE id = ?', (company_id,)).fetchone()
+    if not company:
+        flash('Company not found.', 'danger')
+        return redirect(url_for('admin.companies'))
+
+    if request.method == 'POST':
+        company_name = request.form.get('company_name', '').strip()
+        email = request.form.get('email', '').strip()
+        hr_name = request.form.get('hr_name', '').strip()
+        hr_contact = request.form.get('hr_contact', '').strip()
+        website = normalize_website(request.form.get('website', ''))
+        industry = request.form.get('industry', '').strip()
+        description = request.form.get('description', '').strip()
+        address = request.form.get('address', '').strip()
+        approval_status = request.form.get('approval_status', 'pending').strip()
+
+        if not company_name or not email:
+            flash('Company name and email are required.', 'danger')
+            return render_template('admin/edit_company.html', company=company)
+
+        existing = db.execute(
+            'SELECT id FROM company WHERE email = ? AND id != ?',
+            (email, company_id)
+        ).fetchone()
+        if existing:
+            flash('Another company already uses this email.', 'danger')
+            return render_template('admin/edit_company.html', company=company)
+
+        db.execute(
+            '''
+            UPDATE company
+            SET company_name = ?, email = ?, hr_name = ?, hr_contact = ?, website = ?,
+                industry = ?, description = ?, address = ?, approval_status = ?
+            WHERE id = ?
+            ''',
+            (company_name, email, hr_name, hr_contact, website, industry, description, address, approval_status, company_id)
+        )
+        db.commit()
+        flash('Company updated successfully.', 'success')
+        return redirect(url_for('admin.view_company', company_id=company_id))
+
+    return render_template('admin/edit_company.html', company=company)
+
+
 # student management
 
 @admin_bp.route('/students')
@@ -189,6 +238,69 @@ def view_student(student_id):
         ORDER BY a.application_date DESC
     ''', (student_id,)).fetchall()
     return render_template('admin/view_student.html', student=student, applications=applications)
+
+
+@admin_bp.route('/student/<int:student_id>/edit', methods=['GET', 'POST'])
+@admin_required
+def edit_student(student_id):
+    db = get_db()
+    student = db.execute('SELECT * FROM student WHERE id = ?', (student_id,)).fetchone()
+    if not student:
+        flash('Student not found.', 'danger')
+        return redirect(url_for('admin.students'))
+
+    if request.method == 'POST':
+        name = request.form.get('name', '').strip()
+        email = request.form.get('email', '').strip()
+        roll_number = request.form.get('roll_number', '').strip()
+        phone = request.form.get('phone', '').strip()
+        department = request.form.get('department', '').strip()
+        year = request.form.get('year_of_study', '').strip()
+        cgpa = request.form.get('cgpa', '').strip()
+        skills = request.form.get('skills', '').strip()
+        address = request.form.get('address', '').strip()
+
+        if not name or not email:
+            flash('Student name and email are required.', 'danger')
+            return render_template('admin/edit_student.html', student=student)
+
+        email_exists = db.execute(
+            'SELECT id FROM student WHERE email = ? AND id != ?',
+            (email, student_id)
+        ).fetchone()
+        roll_exists = None
+        if roll_number:
+            roll_exists = db.execute(
+                'SELECT id FROM student WHERE roll_number = ? AND id != ?',
+                (roll_number, student_id)
+            ).fetchone()
+        if email_exists or roll_exists:
+            flash('Student email or roll number already exists.', 'danger')
+            return render_template('admin/edit_student.html', student=student)
+
+        try:
+            year_int = int(year) if year else None
+        except ValueError:
+            year_int = None
+        try:
+            cgpa_float = float(cgpa) if cgpa else None
+        except ValueError:
+            cgpa_float = None
+
+        db.execute(
+            '''
+            UPDATE student
+            SET name = ?, email = ?, roll_number = ?, phone = ?, department = ?,
+                year_of_study = ?, cgpa = ?, skills = ?, address = ?
+            WHERE id = ?
+            ''',
+            (name, email, roll_number, phone, department, year_int, cgpa_float, skills, address, student_id)
+        )
+        db.commit()
+        flash('Student updated successfully.', 'success')
+        return redirect(url_for('admin.view_student', student_id=student_id))
+
+    return render_template('admin/edit_student.html', student=student)
 
 
 @admin_bp.route('/student/<int:student_id>/blacklist', methods=['POST'])
@@ -382,7 +494,7 @@ def change_password():
     new_password = request.form.get('new_password')
     if new_password:
         hashed = generate_password_hash(new_password)
-        db.execute('UPDATE admin SET password_hash = ? WHERE id = ?', (hashed, current_user.id))
+        db.execute('UPDATE admin SET password = ? WHERE id = ?', (hashed, current_user.id))
         db.commit()
         flash('Password changed successfully', 'success')
     else:

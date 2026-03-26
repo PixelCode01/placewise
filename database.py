@@ -1,9 +1,15 @@
 import sqlite3
 import os
-from flask import g, current_app
+from flask import g
 from werkzeug.security import generate_password_hash
 
 DATABASE = os.path.join(os.path.dirname(__file__), 'placement.db')
+
+
+def ensure_column(db, table, column, definition):
+    columns = {row['name'] for row in db.execute(f'PRAGMA table_info({table})').fetchall()}
+    if column not in columns:
+        db.execute(f'ALTER TABLE {table} ADD COLUMN {column} {definition}')
 
 
 def get_db():
@@ -79,6 +85,8 @@ def init_db():
             company_id INTEGER NOT NULL,
             job_title TEXT NOT NULL,
             job_description TEXT,
+            required_skills TEXT,
+            experience_required TEXT,
             package TEXT,
             location TEXT,
             job_type TEXT DEFAULT 'Full-time',
@@ -93,6 +101,9 @@ def init_db():
             FOREIGN KEY (company_id) REFERENCES company(id)
         )
     ''')
+
+    ensure_column(db, 'placement_drive', 'required_skills', 'TEXT')
+    ensure_column(db, 'placement_drive', 'experience_required', 'TEXT')
 
     # applications (unique constraint prevents double applying)
     db.execute('''

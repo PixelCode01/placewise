@@ -5,6 +5,7 @@
 <a href="{{ url_for('student.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
 <a href="{{ url_for('student.drives') }}"><i class="bi bi-megaphone"></i> Browse Drives</a>
 <a href="{{ url_for('student.applications') }}"><i class="bi bi-file-earmark-text"></i> My Applications</a>
+<a href="{{ url_for('student.history') }}"><i class="bi bi-clock-history"></i> History</a>
 <a href="{{ url_for('student.profile') }}"><i class="bi bi-person"></i> Profile</a>
 {% endblock %}
 
@@ -35,6 +36,8 @@
                 {% if drive['industry'] %}
                 <p><strong>Industry:</strong> {{ drive['industry'] }}</p>
                 {% endif %}
+                <p><strong>Required Skills:</strong> {{ drive['required_skills'] or 'Not specified' }}</p>
+                <p><strong>Experience:</strong> {{ drive['experience_required'] or 'Not specified' }}</p>
                 <p><strong>Package:</strong> {{ drive['package'] or 'Not specified' }}</p>
                 <p><strong>Location:</strong> {{ drive['location'] or 'Not specified' }}</p>
             </div>

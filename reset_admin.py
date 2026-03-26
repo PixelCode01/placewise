@@ -1,15 +1,12 @@
 import sqlite3
-import sys
 from werkzeug.security import generate_password_hash
 import os
 
 def reset_admin_password():
-    db_path = os.path.join(os.path.dirname(__file__), 'instance', 'placewise.sqlite')
+    db_path = os.path.join(os.path.dirname(__file__), 'placement.db')
     if not os.path.exists(db_path):
-        db_path = os.path.join(os.path.dirname(__file__), 'placewise.sqlite')
-        if not os.path.exists(db_path):
-            print("Database not found.")
-            return
+        print("Database not found.")
+        return
 
     new_password = input("Enter new admin password: ").strip()
     if not new_password:
@@ -20,7 +17,7 @@ def reset_admin_password():
     cur = conn.cursor()
     
     hashed = generate_password_hash(new_password)
-    cur.execute("UPDATE admin SET password_hash = ? WHERE username = 'admin'", (hashed,))
+    cur.execute("UPDATE admin SET password = ? WHERE username = 'admin'", (hashed,))
     conn.commit()
     conn.close()
     

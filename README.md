@@ -1,40 +1,62 @@
-# PlaceWise - Placement Portal Application
+# PlaceWise
 
-A Flask-based Placement Portal for managing campus recruitment. Supports three roles: Admin, Company, and Student — with proper role-based access, approval workflows, and a relational SQLite database.
+Placement portal for admin company and student
 
-## How to Run
+## What this app does
+
+- Admin can manage students companies drives and applications
+- Company can register create drives and update application status
+- Student can register upload resume apply for drives and track progress
+
+## How to start
 
 ```bash
-# create virtual environment
 python3 -m venv venv
 source venv/bin/activate
-
-# install dependencies
 pip install -r requirements.txt
-
-# run the app
 python app.py
 ```
 
-Open http://127.0.0.1:5000 in your browser.
+Open `http://127.0.0.1:5000`
 
-## Default Admin Login
+## Login
 
-- **Username:** admin
-- **Password:** admin123
+- Username `admin`
+- Password `admin123`
 
-Companies and students can register from the login page.
+Students and companies can register from the login page
 
-## Tech Stack
+## How to use
 
-- **Backend:** Flask, Flask-Login, Flask-WTF
-- **Frontend:** Jinja2, HTML, CSS, Bootstrap 5
-- **Database:** SQLite (created programmatically)
+### Admin
 
-## Features
+- Log in with the default admin account
+- Approve or reject company registrations
+- Approve or reject placement drives
+- View students companies drives and applications
+- Edit blacklist deactivate or delete students and companies
 
-- Admin: approve/reject companies & drives, search, blacklist, deactivate, delete users
-- Company: register, manage profile, create/edit/close drives, shortlist/select/reject students
-- Student: register, update profile with resume upload, browse approved drives, apply, track status, view history
-- Duplicate application prevention, CGPA-based eligibility check
-- Role-based access control on all routes
+### Company
+
+- Register from the login page
+- Wait for admin approval
+- Log in after approval
+- Create a placement drive
+- View student applications
+- Update student status as shortlisted selected or rejected
+
+### Student
+
+- Register from the login page
+- Log in and complete profile
+- Upload resume
+- View approved drives
+- Apply for a drive
+- Check application status and history
+
+## Important notes
+
+- Database is created automatically when the app starts
+- Resume uploads are stored in `static/uploads`
+- Only approved companies can create drives
+- Students can apply only once for a drive

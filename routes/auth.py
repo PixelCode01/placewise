@@ -1,10 +1,24 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
+import os
+import re
+from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
 from database import get_db
-import re
 
 auth_bp = Blueprint('auth', __name__)
+ALLOWED_EXTENSIONS = {'pdf', 'doc', 'docx'}
+
+
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def normalize_website(url):
+    url = (url or '').strip()
+    if url and not re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*://', url):
+        url = 'https://' + url
+    return url
 
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
@@ -99,6 +113,7 @@ def register_student():
         department = request.form.get('department', '').strip()
         year = request.form.get('year_of_study', '')
         cgpa = request.form.get('cgpa', '')
+        resume_path = None
 
         errors = []
         if not name:
@@ -134,10 +149,21 @@ def register_student():
         except ValueError:
             cgpa_float = None
 
+        if 'resume' in request.files:
+            file = request.files['resume']
+            if file and file.filename:
+                if not allowed_file(file.filename):
+                    flash('Resume must be a PDF, DOC, or DOCX file.', 'danger')
+                    return render_template('auth/register_student.html')
+                filename = secure_filename(f"{roll_number or email}_resume_{file.filename}")
+                filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
+                file.save(filepath)
+                resume_path = filename
+
         db.execute('''
-            INSERT INTO student (name, email, password, roll_number, phone, department, year_of_study, cgpa)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        ''', (name, email, hashed_pw, roll_number, phone, department, year_int, cgpa_float))
+            INSERT INTO student (name, email, password, roll_number, phone, department, year_of_study, cgpa, resume_path)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (name, email, hashed_pw, roll_number, phone, department, year_int, cgpa_float, resume_path))
         db.commit()
 
         flash('Registration successful! You can now log in.', 'success')
@@ -158,7 +184,7 @@ def register_company():
         confirm = request.form.get('confirm_password', '')
         hr_name = request.form.get('hr_name', '').strip()
         hr_contact = request.form.get('hr_contact', '').strip()
-        website = request.form.get('website', '').strip()
+        website = normalize_website(request.form.get('website', ''))
         industry = request.form.get('industry', '').strip()
         description = request.form.get('description', '').strip()
         address = request.form.get('address', '').strip()

@@ -136,8 +136,8 @@ def drives():
     params = []
     
     if search:
-        query += ' AND (pd.job_title LIKE ? OR c.company_name LIKE ? OR pd.location LIKE ?)'
-        params.extend(['%' + search + '%'] * 3)
+        query += ' AND (pd.job_title LIKE ? OR c.company_name LIKE ? OR pd.location LIKE ? OR pd.required_skills LIKE ?)'
+        params.extend(['%' + search + '%'] * 4)
         
     if job_type:
         query += ' AND pd.job_type = ?'
@@ -266,4 +266,14 @@ def applications():
 @student_bp.route('/history')
 @student_required
 def history():
-    return redirect(url_for('student.applications'))
+    db = get_db()
+    history_rows = db.execute('''
+        SELECT a.status, a.application_date, pd.job_title, pd.package, pd.drive_date,
+               pd.status as drive_status, c.company_name
+        FROM application a
+        JOIN placement_drive pd ON a.drive_id = pd.id
+        JOIN company c ON pd.company_id = c.id
+        WHERE a.student_id = ?
+        ORDER BY a.application_date DESC
+    ''', (current_user.id,)).fetchall()
+    return render_template('student/history.html', history=history_rows)

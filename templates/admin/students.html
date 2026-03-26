@@ -66,9 +66,10 @@
                             {% else %}
                             <span class="text-danger">No</span>
                             {% endif %}
-                        </td>
+                            </td>
                         <td>
                             <div class="d-flex gap-1 flex-wrap">
+                                <a href="{{ url_for('admin.edit_student', student_id=s['id']) }}" class="btn btn-sm btn-outline-primary">Edit</a>
                                 <form method="POST" action="{{ url_for('admin.blacklist_student', student_id=s['id']) }}" style="display:inline;">
                                     <button class="btn btn-sm {% if s['is_blacklisted'] %}btn-outline-dark{% else %}btn-dark{% endif %}">
                                         {% if s['is_blacklisted'] %}Unblacklist{% else %}Blacklist{% endif %}

@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from functools import wraps
 from database import get_db
+from routes.auth import normalize_website
 
 company_bp = Blueprint('company', __name__)
 
@@ -50,7 +51,7 @@ def profile():
         company_name = request.form.get('company_name', '').strip()
         hr_name = request.form.get('hr_name', '').strip()
         hr_contact = request.form.get('hr_contact', '').strip()
-        website = request.form.get('website', '').strip()
+        website = normalize_website(request.form.get('website', ''))
         industry = request.form.get('industry', '').strip()
         description = request.form.get('description', '').strip()
         address = request.form.get('address', '').strip()
@@ -83,6 +84,8 @@ def create_drive():
     if request.method == 'POST':
         job_title = request.form.get('job_title', '').strip()
         job_description = request.form.get('job_description', '').strip()
+        required_skills = request.form.get('required_skills', '').strip()
+        experience_required = request.form.get('experience_required', '').strip()
         package = request.form.get('package', '').strip()
         location = request.form.get('location', '').strip()
         job_type = request.form.get('job_type', 'Full-time').strip()
@@ -109,11 +112,11 @@ def create_drive():
 
         db.execute('''
             INSERT INTO placement_drive
-            (company_id, job_title, job_description, package, location, job_type,
+            (company_id, job_title, job_description, required_skills, experience_required, package, location, job_type,
              eligibility_criteria, min_cgpa, eligible_departments, application_deadline,
              drive_date, max_positions, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
-        ''', (current_user.id, job_title, job_description, package, location, job_type,
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
+        ''', (current_user.id, job_title, job_description, required_skills, experience_required, package, location, job_type,
               eligibility_criteria, min_cgpa_val, eligible_departments, deadline, drive_date, max_pos))
         db.commit()
 
@@ -136,6 +139,8 @@ def edit_drive(drive_id):
     if request.method == 'POST':
         job_title = request.form.get('job_title', '').strip()
         job_description = request.form.get('job_description', '').strip()
+        required_skills = request.form.get('required_skills', '').strip()
+        experience_required = request.form.get('experience_required', '').strip()
         package = request.form.get('package', '').strip()
         location = request.form.get('location', '').strip()
         job_type = request.form.get('job_type', 'Full-time').strip()
@@ -156,10 +161,10 @@ def edit_drive(drive_id):
             max_pos = 1
 
         db.execute('''
-            UPDATE placement_drive SET job_title=?, job_description=?, package=?, location=?,
+            UPDATE placement_drive SET job_title=?, job_description=?, required_skills=?, experience_required=?, package=?, location=?,
             job_type=?, eligibility_criteria=?, min_cgpa=?, eligible_departments=?,
             application_deadline=?, drive_date=?, max_positions=?, status='pending' WHERE id=? AND company_id=?
-        ''', (job_title, job_description, package, location, job_type,
+        ''', (job_title, job_description, required_skills, experience_required, package, location, job_type,
               eligibility_criteria, min_cgpa_val, eligible_departments, deadline, drive_date, max_pos,
               drive_id, current_user.id))
         db.commit()

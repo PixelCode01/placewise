@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Edit Student - PlaceWise{% endblock %}
+
+{% block sidebar %}
+<a href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+<a href="{{ url_for('admin.companies') }}"><i class="bi bi-building"></i> Companies</a>
+<a href="{{ url_for('admin.students') }}" class="active"><i class="bi bi-people"></i> Students</a>
+<a href="{{ url_for('admin.drives') }}"><i class="bi bi-megaphone"></i> Placement Drives</a>
+<a href="{{ url_for('admin.applications') }}"><i class="bi bi-file-earmark-text"></i> Applications</a>
+<a href="{{ url_for('admin.reports') }}"><i class="bi bi-graph-up"></i> Reports</a>
+{% endblock %}
+
+{% block content %}
+<h4 class="mb-4">Edit Student</h4>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('admin.edit_student', student_id=student['id']) }}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Name</label>
+                    <input type="text" name="name" class="form-control" value="{{ student['name'] }}" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" value="{{ student['email'] }}" required>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Roll Number</label>
+                    <input type="text" name="roll_number" class="form-control" value="{{ student['roll_number'] or '' }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Phone</label>
+                    <input type="text" name="phone" class="form-control" value="{{ student['phone'] or '' }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Department</label>
+                    <input type="text" name="department" class="form-control" value="{{ student['department'] or '' }}">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Year of Study</label>
+                    <input type="number" name="year_of_study" class="form-control" value="{{ student['year_of_study'] or '' }}" min="1" max="10">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">CGPA</label>
+                    <input type="number" name="cgpa" class="form-control" value="{{ student['cgpa'] or '' }}" step="0.01" min="0" max="10">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Skills</label>
+                <textarea name="skills" class="form-control" rows="2">{{ student['skills'] or '' }}</textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Address</label>
+                <input type="text" name="address" class="form-control" value="{{ student['address'] or '' }}">
+            </div>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="{{ url_for('admin.view_student', student_id=student['id']) }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

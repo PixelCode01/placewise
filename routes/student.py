@@ -224,7 +224,6 @@ def apply_drive(drive_id):
                 flash("The deadline for this placement drive has passed.", 'danger')
                 return redirect(url_for('student.view_drive', drive_id=drive_id))
         except ValueError:
-            # Maybe fallback or robust parsing
             flash("Invalid deadline format in drive. Contact admin.", 'danger')
             return redirect(url_for('student.view_drive', drive_id=drive_id))
 

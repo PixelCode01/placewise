@@ -4,7 +4,7 @@ from flask_login import LoginManager
 from database import init_db, get_db
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'dev_key_change_later'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'placewisekey')
 app.config['UPLOAD_FOLDER'] = os.path.join(os.path.dirname(__file__), 'static', 'uploads')
 app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024  # 5mb
 
@@ -105,4 +105,4 @@ def close_connection(exception):
 if __name__ == '__main__':
     with app.app_context():
         init_db()
-    app.run(debug=True, port=5000)
+    app.run(debug=os.environ.get('FLASK_DEBUG') == '1', port=5000)

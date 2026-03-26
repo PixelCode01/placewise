@@ -35,7 +35,6 @@ def login():
             flash('All fields are required.', 'danger')
             return render_template('auth/login.html')
 
-        # print(f"login attempt: {email} as {role}")  # debugging
         db = get_db()
 
         if role == 'admin':

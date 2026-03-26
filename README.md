@@ -1,12 +1,16 @@
 # PlaceWise
 
-Placement portal for admin company and student
+PlaceWise is a placement portal for admin company and student users.
 
-## What this app does
+## Live site
+
+`https://pixel02.pythonanywhere.com/`
+
+## What it does
 
 - Admin can manage students companies drives and applications
-- Company can register create drives and update application status
-- Student can register upload resume apply for drives and track progress
+- Companies can register create drives and update application status
+- Students can register upload resumes apply for drives and track progress
 
 ## How to start
 
@@ -21,10 +25,11 @@ Open `http://127.0.0.1:5000`
 
 ## Login
 
+- Role `Admin`
 - Username `admin`
 - Password `admin123`
 
-Students and companies can register from the login page
+Students and companies can create their accounts from the login page.
 
 ## How to use
 

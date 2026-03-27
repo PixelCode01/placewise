@@ -10,7 +10,13 @@
 {% endblock %}
 
 {% block content %}
-<h4 class="mb-4">My Applications</h4>
+<div class="page-header">
+    <div>
+        <div class="eyebrow">Application tracker</div>
+        <h1 class="display-title h2 mb-2">Your applications</h1>
+        <p>See what you have applied for, where each role stands, and whether the drive itself is still open.</p>
+    </div>
+</div>
 
 <div class="card">
     <div class="card-body p-0">
@@ -45,8 +51,8 @@
                     {% else %}
                     <tr>
                         <td colspan="9" class="text-center text-muted py-4">
-                            You haven't applied to any drives yet.
-                            <br><a href="{{ url_for('student.drives') }}" class="mt-2 d-inline-block">Browse available drives</a>
+                            You have not applied to any drives yet.
+                            <br><a href="{{ url_for('student.drives') }}" class="mt-2 d-inline-block">Browse open drives</a>
                         </td>
                     </tr>
                     {% endfor %}

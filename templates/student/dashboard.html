@@ -18,33 +18,44 @@
 {% endblock %}
 
 {% block content %}
-<h4 class="mb-4">Welcome, {{ student['name'] }}</h4>
+<div class="page-header">
+    <div>
+        <div class="eyebrow">Student workspace</div>
+        <h1 class="display-title h2 mb-2">Welcome, {{ student['name'] }}</h1>
+        <p>Keep an eye on your applications, check what is new, and make sure your profile is ready before the next shortlist goes out.</p>
+    </div>
+    <a href="{{ url_for('student.drives') }}" class="btn btn-primary">Browse open drives</a>
+</div>
 
-<div class="row mb-4">
-    <div class="col-md-4">
-        <div class="stat-card bg-stat-1">
+<div class="metrics-grid">
+    <div class="stat-card bg-stat-1">
+        <div class="stat-label">Applications sent</div>
             <h3>{{ total_applied }}</h3>
-            <p>Applications</p>
-        </div>
+            <p>Total roles you have applied for</p>
     </div>
-    <div class="col-md-4">
-        <div class="stat-card bg-stat-3">
+    <div class="stat-card bg-stat-3">
+        <div class="stat-label">Shortlists</div>
             <h3>{{ shortlisted }}</h3>
-            <p>Shortlisted</p>
-        </div>
+            <p>Applications still moving forward</p>
     </div>
-    <div class="col-md-4">
-        <div class="stat-card bg-stat-2">
+    <div class="stat-card bg-stat-2">
+        <div class="stat-label">Selections</div>
             <h3>{{ selected }}</h3>
-            <p>Selected</p>
-        </div>
+            <p>Final offers confirmed so far</p>
     </div>
 </div>
 
-<!-- Quick Profile Info -->
 <div class="card mb-4">
     <div class="card-body">
-        <div class="row">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+            <div>
+                <div class="eyebrow mb-2">Profile snapshot</div>
+                <h5 class="mb-1">Your placement details</h5>
+                <p class="text-muted mb-0">These details are what companies use to judge eligibility at a glance.</p>
+            </div>
+            <a href="{{ url_for('student.profile') }}" class="btn btn-sm btn-outline-primary">Edit profile</a>
+        </div>
+        <div class="row detail-grid">
             <div class="col-md-4">
                 <p><strong>Roll No:</strong> {{ student['roll_number'] or '-' }}</p>
                 <p><strong>Department:</strong> {{ student['department'] or '-' }}</p>
@@ -55,16 +66,23 @@
             </div>
             <div class="col-md-4">
                 <p><strong>Email:</strong> {{ student['email'] }}</p>
-                <a href="{{ url_for('student.profile') }}" class="btn btn-sm btn-outline-primary">Edit Profile</a>
+                <p><strong>Status:</strong> Ready for applications</p>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Recent Applications -->
 {% if applications %}
-<h5 class="mb-3">Your Recent Applications</h5>
 <div class="card mb-4">
+    <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <div class="eyebrow mb-1">Recent activity</div>
+                <h5 class="mb-0">Your latest applications</h5>
+            </div>
+            <a href="{{ url_for('student.applications') }}" class="btn btn-sm btn-outline-primary">See all applications</a>
+        </div>
+    </div>
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover mb-0">
@@ -94,10 +112,12 @@
 </div>
 {% endif %}
 
-<!-- Available Drives -->
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h5 class="mb-0">Available Placement Drives</h5>
-    <a href="{{ url_for('student.drives') }}" class="btn btn-sm btn-outline-primary">View All</a>
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+        <div class="eyebrow mb-1">Open opportunities</div>
+        <h5 class="mb-0">Available placement drives</h5>
+    </div>
+    <a href="{{ url_for('student.drives') }}" class="btn btn-sm btn-outline-primary">View all drives</a>
 </div>
 
 <div class="row">
@@ -105,8 +125,13 @@
     <div class="col-md-4 mb-3">
         <div class="card h-100">
             <div class="card-body">
-                <h6 class="card-title">{{ d['job_title'] }}</h6>
-                <p class="text-muted mb-1" style="font-size:0.85rem;">{{ d['company_name'] }}</p>
+                <div class="d-flex align-items-start gap-3 mb-2">
+                    <div class="company-mark">{{ (d['company_name'] or 'C')[0]|upper }}</div>
+                    <div>
+                        <h6 class="card-title mb-1">{{ d['job_title'] }}</h6>
+                        <p class="text-muted mb-0" style="font-size:0.85rem;">{{ d['company_name'] }}</p>
+                    </div>
+                </div>
                 {% if d['package'] %}
                 <p class="mb-1"><small><i class="bi bi-cash"></i> {{ d['package'] }}</small></p>
                 {% endif %}
@@ -131,7 +156,12 @@
     </div>
     {% else %}
     <div class="col-12">
-        <p class="text-muted">No placement drives available at the moment.</p>
+        <div class="card">
+            <div class="card-body empty-state">
+                <h5>No drives are open right now</h5>
+                <p>The next approved roles will show up here as soon as companies publish them.</p>
+            </div>
+        </div>
     </div>
     {% endfor %}
 </div>

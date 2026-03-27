@@ -10,7 +10,13 @@
 {% endblock %}
 
 {% block content %}
-<h4 class="mb-4">My Profile</h4>
+<div class="page-header">
+    <div>
+        <div class="eyebrow">Student profile</div>
+        <h1 class="display-title h2 mb-2">Your profile</h1>
+        <p>Keep these details current so eligibility checks and resume reviews move smoothly when you apply.</p>
+    </div>
+</div>
 
 <div class="card">
     <div class="card-body">
@@ -39,7 +45,7 @@
                 <div class="col-md-4 mb-3">
                     <label class="form-label">Department</label>
                     <select name="department" class="form-select">
-                        <option value="">-- Select --</option>
+                        <option value="">Select department</option>
                         {% for dept in ['CSE', 'ECE', 'ME', 'EE', 'CE', 'IT', 'Other'] %}
                         <option value="{{ dept }}" {% if student['department'] == dept %}selected{% endif %}>{{ dept }}</option>
                         {% endfor %}
@@ -48,7 +54,7 @@
                 <div class="col-md-4 mb-3">
                     <label class="form-label">Year of Study</label>
                     <select name="year_of_study" class="form-select">
-                        <option value="">-- Select --</option>
+                        <option value="">Select year</option>
                         {% for y in [1, 2, 3, 4] %}
                         <option value="{{ y }}" {% if student['year_of_study'] == y %}selected{% endif %}>{{ y }}</option>
                         {% endfor %}
@@ -76,7 +82,7 @@
                 {% endif %}
                 <input type="file" name="resume" class="form-control" accept=".pdf,.doc,.docx">
             </div>
-            <button type="submit" class="btn btn-primary">Update Profile</button>
+            <button type="submit" class="btn btn-primary">Save changes</button>
         </form>
     </div>
 </div>

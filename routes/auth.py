@@ -46,7 +46,6 @@ def login():
                 from app import User
                 u = User(user_row['id'], user_row['username'], 'admin', bool(user_row['is_active']))
                 login_user(u)
-                flash('Welcome back, Admin!', 'success')
                 return redirect(url_for('admin.dashboard'))
             else:
                 flash('Invalid admin credentials.', 'danger')

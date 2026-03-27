@@ -21,6 +21,20 @@ def student_required(f):
         if current_user.role != 'student':
             flash('Access denied.', 'danger')
             return redirect(url_for('auth.login'))
+        db = get_db()
+        student = db.execute(
+            'SELECT is_active, is_blacklisted FROM student WHERE id = ?',
+            (current_user.id,)
+        ).fetchone()
+        if not student:
+            flash('Student account not found.', 'danger')
+            return redirect(url_for('auth.logout'))
+        if student['is_blacklisted']:
+            flash('Your account has been blacklisted. Contact admin.', 'danger')
+            return redirect(url_for('auth.logout'))
+        if not student['is_active']:
+            flash('Your account is deactivated. Contact admin.', 'danger')
+            return redirect(url_for('auth.logout'))
         return f(*args, **kwargs)
     return decorated
 
@@ -38,6 +52,9 @@ def dashboard():
         FROM placement_drive pd
         JOIN company c ON pd.company_id = c.id
         WHERE pd.status = 'approved'
+          AND c.approval_status = 'approved'
+          AND c.is_active = 1
+          AND c.is_blacklisted = 0
         ORDER BY pd.created_at DESC
     ''').fetchall()
 
@@ -132,6 +149,9 @@ def drives():
         FROM placement_drive pd
         JOIN company c ON pd.company_id = c.id
         WHERE pd.status = 'approved'
+          AND c.approval_status = 'approved'
+          AND c.is_active = 1
+          AND c.is_blacklisted = 0
     '''
     params = []
     
@@ -172,6 +192,9 @@ def view_drive(drive_id):
         FROM placement_drive pd
         JOIN company c ON pd.company_id = c.id
         WHERE pd.id = ? AND pd.status = 'approved'
+          AND c.approval_status = 'approved'
+          AND c.is_active = 1
+          AND c.is_blacklisted = 0
     ''', (drive_id,)).fetchone()
 
     if not drive:
@@ -192,8 +215,19 @@ def apply_drive(drive_id):
     db = get_db()
 
     # check drive is open
-    drive = db.execute("SELECT * FROM placement_drive WHERE id = ? AND status = 'approved'",
-                       (drive_id,)).fetchone()
+    drive = db.execute(
+        '''
+        SELECT pd.*
+        FROM placement_drive pd
+        JOIN company c ON pd.company_id = c.id
+        WHERE pd.id = ?
+          AND pd.status = 'approved'
+          AND c.approval_status = 'approved'
+          AND c.is_active = 1
+          AND c.is_blacklisted = 0
+        ''',
+        (drive_id,)
+    ).fetchone()
     if not drive:
         flash('This drive is not available for applications.', 'danger')
         return redirect(url_for('student.drives'))

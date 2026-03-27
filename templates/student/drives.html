@@ -10,14 +10,20 @@
 {% endblock %}
 
 {% block content %}
-<h4 class="mb-4">Available Placement Drives</h4>
+<div class="page-header">
+    <div>
+        <div class="eyebrow">Opportunity board</div>
+        <h1 class="display-title h2 mb-2">Available placement drives</h1>
+        <p>Use filters to narrow the list, then open each role for the details that matter before you apply.</p>
+    </div>
+</div>
 
 <div class="card mb-3">
     <div class="card-body">
         <form method="GET" action="{{ url_for('student.drives') }}" class="row g-2 align-items-end">
             <div class="col-md-5">
                 <label class="form-label">Search</label>
-                <input type="text" name="search" class="form-control" value="{{ search }}" placeholder="Search title, company...">
+                <input type="text" name="search" class="form-control" value="{{ search }}" placeholder="Search by role or company">
             </div>
             <div class="col-md-2">
                 <label class="form-label">Job Type</label>
@@ -36,7 +42,7 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100">Filter</button>
+                <button type="submit" class="btn btn-primary w-100">Apply filters</button>
             </div>
             <div class="col-md-1">
                 <a href="{{ url_for('student.drives') }}" class="btn btn-outline-secondary w-100">Clear</a>

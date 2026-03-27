@@ -11,7 +11,13 @@
 {% endblock %}
 
 {% block content %}
-<h4 class="mb-4">Placement Drives</h4>
+<div class="page-header">
+    <div>
+        <div class="eyebrow">Drive review</div>
+        <h1 class="display-title h2 mb-2">Placement drives</h1>
+        <p>Approve new postings, spot stale listings, and make sure published roles are ready for students to act on.</p>
+    </div>
+</div>
 
 <div class="card mb-3">
     <div class="card-body">
@@ -27,7 +33,7 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100">Filter</button>
+                <button type="submit" class="btn btn-primary w-100">Apply filters</button>
             </div>
             <div class="col-md-2">
                 <a href="{{ url_for('admin.drives') }}" class="btn btn-outline-secondary w-100">Clear</a>

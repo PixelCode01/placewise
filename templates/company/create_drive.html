@@ -8,7 +8,13 @@
 {% endblock %}
 
 {% block content %}
-<h4 class="mb-4">Create Placement Drive</h4>
+<div class="page-header">
+    <div>
+        <div class="eyebrow">New drive</div>
+        <h1 class="display-title h2 mb-2">Create placement drive</h1>
+        <p>Write the role the way students will read it. Clear responsibilities, requirements, and dates usually lead to better applications.</p>
+    </div>
+</div>
 
 <div class="card">
     <div class="card-body">
@@ -47,8 +53,6 @@
                     <select name="job_type" class="form-select">
                         <option value="Full-time">Full-time</option>
                         <option value="Internship">Internship</option>
-                        <option value="Part-time">Part-time</option>
-                        <option value="Contract">Contract</option>
                     </select>
                 </div>
                 <div class="col-md-4 mb-3">
@@ -78,7 +82,7 @@
                 <label class="form-label">Drive Date</label>
                 <input type="date" name="drive_date" class="form-control">
             </div>
-            <button type="submit" class="btn btn-primary">Create Drive</button>
+            <button type="submit" class="btn btn-primary">Submit drive</button>
             <a href="{{ url_for('company.dashboard') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
         </form>
     </div>

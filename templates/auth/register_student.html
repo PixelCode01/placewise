@@ -3,91 +3,106 @@
 
 {% block body %}
 <div class="login-wrapper">
-    <div class="login-card" style="max-width:520px;">
-        <div class="text-center mb-4">
-            <h4><i class="bi bi-person-plus text-success"></i> Student Registration</h4>
-            <p class="text-muted">Create your student account</p>
+    <div class="auth-shell">
+        <div class="auth-visual">
+            <div class="auth-copy">
+                <div class="eyebrow text-white mb-3">Student account</div>
+                <h1>Build your profile once, then focus on the drives that fit you.</h1>
+                <p>Add your academic details, upload your resume, and keep every application in one place instead of juggling forms and files.</p>
+            </div>
         </div>
+        <div class="auth-card-pane">
+            <div class="login-card mb-0" style="max-width:560px;">
+                <div class="mb-4">
+                    <div class="eyebrow">Register</div>
+                    <h2 class="mb-2">Create student account</h2>
+                    <p class="text-muted mb-0">Use your college details so companies and placement staff can verify your profile quickly.</p>
+                </div>
 
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                <div class="alert alert-{{ category }} alert-dismissible fade show py-2" style="font-size:0.9rem;">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show py-2" style="font-size:0.9rem;">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
 
-        <form method="POST" action="{{ url_for('auth.register_student') }}" enctype="multipart/form-data">
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Full Name *</label>
-                    <input type="text" name="name" class="form-control" required>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Roll Number *</label>
-                    <input type="text" name="roll_number" class="form-control" required>
+                <form method="POST" action="{{ url_for('auth.register_student') }}" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Roll Number *</label>
+                            <input type="text" name="roll_number" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email *</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Password *</label>
+                            <input type="password" name="password" class="form-control" minlength="6" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Confirm Password *</label>
+                            <input type="password" name="confirm_password" class="form-control" minlength="6" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="text" name="phone" class="form-control">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Department</label>
+                            <select name="department" class="form-select">
+                                <option value="">Select department</option>
+                                <option value="CSE">Computer Science</option>
+                                <option value="ECE">Electronics</option>
+                                <option value="ME">Mechanical</option>
+                                <option value="EE">Electrical</option>
+                                <option value="CE">Civil</option>
+                                <option value="IT">Information Technology</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Year of Study</label>
+                            <select name="year_of_study" class="form-select">
+                                <option value="">Select year</option>
+                                <option value="1">1st Year</option>
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">CGPA</label>
+                            <input type="number" name="cgpa" class="form-control" step="0.01" min="0" max="10">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Resume</label>
+                        <input type="file" name="resume" class="form-control" accept=".pdf,.doc,.docx">
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 mb-3">Create account</button>
+                </form>
+
+                <div class="panel-note">You can update your profile later, but adding a resume now makes applications faster.</div>
+
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('auth.login') }}" class="text-decoration-none">Already have an account? Log in</a>
                 </div>
             </div>
-            <div class="mb-3">
-                <label class="form-label">Email *</label>
-                <input type="email" name="email" class="form-control" required>
-            </div>
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Password *</label>
-                    <input type="password" name="password" class="form-control" minlength="6" required>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Confirm Password *</label>
-                    <input type="password" name="confirm_password" class="form-control" minlength="6" required>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Phone</label>
-                    <input type="text" name="phone" class="form-control">
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Department</label>
-                    <select name="department" class="form-select">
-                        <option value="">-- Select --</option>
-                        <option value="CSE">Computer Science</option>
-                        <option value="ECE">Electronics</option>
-                        <option value="ME">Mechanical</option>
-                        <option value="EE">Electrical</option>
-                        <option value="CE">Civil</option>
-                        <option value="IT">Information Technology</option>
-                        <option value="Other">Other</option>
-                    </select>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Year of Study</label>
-                    <select name="year_of_study" class="form-select">
-                        <option value="">-- Select --</option>
-                        <option value="1">1st Year</option>
-                        <option value="2">2nd Year</option>
-                        <option value="3">3rd Year</option>
-                        <option value="4">4th Year</option>
-                    </select>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">CGPA</label>
-                    <input type="number" name="cgpa" class="form-control" step="0.01" min="0" max="10">
-                </div>
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Resume</label>
-                <input type="file" name="resume" class="form-control" accept=".pdf,.doc,.docx">
-            </div>
-            <button type="submit" class="btn btn-success w-100 mb-3">Register</button>
-        </form>
-        <div class="text-center">
-            <a href="{{ url_for('auth.login') }}" class="text-decoration-none">Already have an account? Log in</a>
         </div>
     </div>
 </div>

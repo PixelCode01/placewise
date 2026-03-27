@@ -11,7 +11,13 @@
 {% endblock %}
 
 {% block content %}
-<h4 class="mb-4">Students</h4>
+<div class="page-header">
+    <div>
+        <div class="eyebrow">Student records</div>
+        <h1 class="display-title h2 mb-2">Students</h1>
+        <p>Search the student list, review profiles, and handle account actions without losing context.</p>
+    </div>
+</div>
 
 <div class="card mb-3">
     <div class="card-body">
@@ -21,7 +27,7 @@
                 <input type="text" name="search" class="form-control" value="{{ search }}" placeholder="Search by name, email, roll no., phone or ID">
             </div>
             <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100">Search</button>
+                <button type="submit" class="btn btn-primary w-100">Apply filters</button>
             </div>
             <div class="col-md-2">
                 <a href="{{ url_for('admin.students') }}" class="btn btn-outline-secondary w-100">Clear</a>

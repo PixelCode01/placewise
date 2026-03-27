@@ -15,6 +15,7 @@
 <div class="card">
     <div class="card-header bg-white d-flex justify-content-between align-items-center">
         <div>
+            <div class="eyebrow mb-1">Drive details</div>
             <h5 class="mb-0">{{ drive['job_title'] }}</h5>
             <small class="text-muted">{{ drive['company_name'] }}</small>
         </div>
@@ -22,7 +23,7 @@
         <span class="badge bg-secondary">Already Applied</span>
         {% else %}
         <form method="POST" action="{{ url_for('student.apply_drive', drive_id=drive['id']) }}">
-            <button class="btn btn-success">Apply for this Drive</button>
+            <button class="btn btn-success">Apply now</button>
         </form>
         {% endif %}
     </div>
@@ -59,7 +60,7 @@
 
         {% if drive['eligibility_criteria'] %}
         <hr>
-        <h6>Eligibility Criteria</h6>
+        <h6>Eligibility details</h6>
         <p>{{ drive['eligibility_criteria'] }}</p>
         {% endif %}
     </div>

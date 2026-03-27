@@ -12,7 +12,10 @@
 
 <div class="card mb-4">
     <div class="card-header bg-white d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">{{ drive['job_title'] }}</h5>
+        <div>
+            <div class="eyebrow mb-1">Drive summary</div>
+            <h5 class="mb-0">{{ drive['job_title'] }}</h5>
+        </div>
         <div>
             <span class="badge badge-{{ drive['status'] }}">{{ drive['status']|capitalize }}</span>
             <a href="{{ url_for('company.edit_drive', drive_id=drive['id']) }}" class="btn btn-sm btn-outline-primary ms-2">Edit</a>
@@ -44,7 +47,8 @@
 <!-- Applications -->
 <div class="card">
     <div class="card-header bg-white">
-        <h6 class="mb-0">Student Applications ({{ applications|length }})</h6>
+        <div class="eyebrow mb-1">Applicants</div>
+        <h6 class="mb-0">Student applications ({{ applications|length }})</h6>
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">

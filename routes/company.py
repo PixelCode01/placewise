@@ -14,6 +14,20 @@ def company_required(f):
         if current_user.role != 'company':
             flash('Access denied.', 'danger')
             return redirect(url_for('auth.login'))
+        db = get_db()
+        company = db.execute(
+            'SELECT approval_status, is_active, is_blacklisted FROM company WHERE id = ?',
+            (current_user.id,)
+        ).fetchone()
+        if not company:
+            flash('Company account not found.', 'danger')
+            return redirect(url_for('auth.logout'))
+        if company['is_blacklisted']:
+            flash('Your account has been blacklisted. Contact admin.', 'danger')
+            return redirect(url_for('auth.logout'))
+        if not company['is_active']:
+            flash('Your account is deactivated. Contact admin.', 'danger')
+            return redirect(url_for('auth.logout'))
         return f(*args, **kwargs)
     return decorated
 
@@ -229,7 +243,7 @@ def update_application_status(app_id):
 
     # verify this is our application
     app_row = db.execute('''
-        SELECT a.drive_id FROM application a
+        SELECT a.drive_id, pd.status as drive_status FROM application a
         JOIN placement_drive pd ON a.drive_id = pd.id
         WHERE a.id = ? AND pd.company_id = ?
     ''', (app_id, current_user.id)).fetchone()
@@ -237,6 +251,9 @@ def update_application_status(app_id):
     if not app_row:
         flash('Application not found.', 'danger')
         return redirect(url_for('company.dashboard'))
+    if app_row['drive_status'] != 'approved':
+        flash('You can update applications only for approved drives.', 'warning')
+        return redirect(url_for('company.view_drive', drive_id=app_row['drive_id']))
 
     db.execute('UPDATE application SET status = ? WHERE id = ?', (new_status, app_id))
     db.commit()

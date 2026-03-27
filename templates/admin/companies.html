@@ -11,11 +11,14 @@
 {% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="mb-0">Companies</h4>
+<div class="page-header">
+    <div>
+        <div class="eyebrow">Recruiter review</div>
+        <h1 class="display-title h2 mb-2">Companies</h1>
+        <p>Review registrations, approve good fits quickly, and keep an eye on accounts that should not stay active.</p>
+    </div>
 </div>
 
-<!-- Search and Filter -->
 <div class="card mb-3">
     <div class="card-body">
         <form method="GET" action="{{ url_for('admin.companies') }}" class="row g-2 align-items-end">
@@ -34,7 +37,7 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100">Search</button>
+                <button type="submit" class="btn btn-primary w-100">Apply filters</button>
             </div>
             <div class="col-md-2">
                 <a href="{{ url_for('admin.companies') }}" class="btn btn-outline-secondary w-100">Clear</a>
@@ -48,9 +51,9 @@
         <form method="POST" action="{{ url_for('admin.bulk_company_action') }}" id="bulk-company-form"></form>
         <div class="p-3 border-bottom d-flex gap-2 bg-light pe-3">
                 <button type="submit" name="action" value="approve" form="bulk-company-form" class="btn btn-sm btn-success bulk-action-btn">Approve
-                    Selected</button>
+                    selected</button>
                 <button type="submit" name="action" value="reject" form="bulk-company-form" class="btn btn-sm btn-warning bulk-action-btn">Reject
-                    Selected</button>
+                    selected</button>
         </div>
         <div class="table-responsive">
             <table class="table table-hover mb-0">

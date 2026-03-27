@@ -1,6 +1,6 @@
 import os
-from flask import Flask, redirect, url_for, flash, g
-from flask_login import LoginManager
+from flask import Flask, redirect, url_for, flash, g, abort, send_from_directory
+from flask_login import LoginManager, login_required, current_user
 from database import init_db, get_db
 
 app = Flask(__name__)
@@ -85,9 +85,42 @@ def index():
     return redirect(url_for('auth.login'))
 
 @app.route('/uploads/<filename>')
+@login_required
 def uploaded_file(filename):
-    from flask import send_from_directory
-    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+    db = get_db()
+
+    if current_user.role == 'admin':
+        row = db.execute('SELECT 1 FROM student WHERE resume_path = ?', (filename,)).fetchone()
+        if row:
+            return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+        abort(404)
+
+    if current_user.role == 'student':
+        row = db.execute(
+            'SELECT 1 FROM student WHERE id = ? AND resume_path = ?',
+            (current_user.id, filename)
+        ).fetchone()
+        if row:
+            return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+        abort(403)
+
+    if current_user.role == 'company':
+        row = db.execute(
+            '''
+            SELECT 1
+            FROM application a
+            JOIN student s ON s.id = a.student_id
+            JOIN placement_drive pd ON pd.id = a.drive_id
+            WHERE pd.company_id = ? AND s.resume_path = ?
+            LIMIT 1
+            ''',
+            (current_user.id, filename)
+        ).fetchone()
+        if row:
+            return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+        abort(403)
+
+    abort(403)
 
 @app.route('/favicon.ico')
 def favicon():

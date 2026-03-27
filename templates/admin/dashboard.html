@@ -19,66 +19,61 @@
 {% endblock %}
 
 {% block content %}
-<h4 class="mb-4">Admin Dashboard</h4>
+<div class="page-header">
+    <div>
+        <div class="eyebrow">Placement office</div>
+        <h1 class="display-title h2 mb-2">Admin dashboard</h1>
+        <p>Use this space to keep registrations moving, review open activity, and catch bottlenecks before they affect students or recruiters.</p>
+    </div>
+</div>
 
-<div class="row">
-    <div class="col-md-3">
-        <div class="stat-card bg-stat-1">
+<div class="metrics-grid">
+    <div class="stat-card bg-stat-1">
+        <div class="stat-label">Students</div>
             <h3>{{ total_students }}</h3>
-            <p>Total Students</p>
-        </div>
+            <p>Registered student profiles</p>
     </div>
-    <div class="col-md-3">
-        <div class="stat-card bg-stat-2">
+    <div class="stat-card bg-stat-2">
+        <div class="stat-label">Companies</div>
             <h3>{{ total_companies }}</h3>
-            <p>Total Companies</p>
-        </div>
+            <p>Recruiters in the system</p>
     </div>
-    <div class="col-md-3">
-        <div class="stat-card bg-stat-3">
+    <div class="stat-card bg-stat-3">
+        <div class="stat-label">Drives</div>
             <h3>{{ total_drives }}</h3>
-            <p>Placement Drives</p>
-        </div>
+            <p>Published and pending drives</p>
     </div>
-    <div class="col-md-3">
-        <div class="stat-card bg-stat-4">
+    <div class="stat-card bg-stat-4">
+        <div class="stat-label">Applications</div>
             <h3>{{ total_applications }}</h3>
-            <p>Total Applications</p>
-        </div>
+            <p>All submitted applications</p>
     </div>
-</div>
-
-<div class="row mt-2">
-    <div class="col-md-3">
-        <div class="stat-card bg-stat-6">
+    <div class="stat-card bg-stat-6">
+        <div class="stat-label">Pending companies</div>
             <h3>{{ pending_companies }}</h3>
-            <p>Pending Companies</p>
-        </div>
+            <p>Waiting for account review</p>
     </div>
-    <div class="col-md-3">
-        <div class="stat-card bg-stat-3">
+    <div class="stat-card bg-stat-3">
+        <div class="stat-label">Pending drives</div>
             <h3>{{ pending_drives }}</h3>
-            <p>Pending Drives</p>
-        </div>
+            <p>Need approval before students see them</p>
     </div>
-    <div class="col-md-3">
-        <div class="stat-card bg-stat-2">
+    <div class="stat-card bg-stat-2">
+        <div class="stat-label">Approved companies</div>
             <h3>{{ approved_companies }}</h3>
-            <p>Approved Companies</p>
-        </div>
+            <p>Ready to publish new drives</p>
     </div>
-    <div class="col-md-3">
-        <div class="stat-card bg-stat-5">
+    <div class="stat-card bg-stat-5">
+        <div class="stat-label">Selections</div>
             <h3>{{ selected_students }}</h3>
-            <p>Students Selected</p>
-        </div>
+            <p>Students marked as selected</p>
     </div>
 </div>
 
-<!-- Recent Applications -->
 <div class="card mt-4">
     <div class="card-header bg-white">
-        <h6 class="mb-0">Recent Applications</h6>
+        <div class="eyebrow mb-1">Live feed</div>
+        <h6 class="mb-0">Recent applications</h6>
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
@@ -116,9 +111,11 @@
 
 <div class="card mt-4">
     <div class="card-header bg-white">
-        <h6 class="mb-0">Admin Settings</h6>
+        <div class="eyebrow mb-1">Security</div>
+        <h6 class="mb-0">Admin password</h6>
     </div>
     <div class="card-body">
+        <p class="text-muted mb-3">Use a strong password here, especially if multiple staff members handle approvals.</p>
         <form method="POST" action="{{ url_for('admin.change_password') }}">
             <div class="input-group" style="max-width: 400px;">
                 <input type="password" name="new_password" class="form-control" placeholder="New Admin Password" required>

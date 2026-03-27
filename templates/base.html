@@ -465,6 +465,45 @@
             background: var(--surface-muted);
             color: var(--muted);
         }
+        .mobile-topbar {
+            background: linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%);
+            border-radius: 18px;
+            box-shadow: var(--shadow-card);
+        }
+        .mobile-brand {
+            color: #fffaf0 !important;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .mobile-nav-wrap {
+            padding: 0.5rem 0.85rem 0.9rem;
+        }
+        .mobile-nav-list {
+            display: grid;
+            gap: 8px;
+        }
+        .mobile-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 0.8rem 0.95rem;
+            border-radius: 14px;
+            color: rgba(255, 248, 236, 0.88);
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .mobile-nav-link.active {
+            background: #fffaf1;
+            color: var(--navy-deep);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .mobile-nav-link.logout-link {
+            margin-top: 4px;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }
         @media (max-width: 991.98px) {
             .auth-shell {
                 grid-template-columns: 1fr;
@@ -481,6 +520,66 @@
             }
             .page-header {
                 display: block;
+            }
+            .page-header .btn {
+                margin-top: 14px;
+            }
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            .card-body {
+                padding: 1rem;
+            }
+            .table-responsive table {
+                font-size: 0.92rem;
+            }
+        }
+        @media (max-width: 767.98px) {
+            .main-content {
+                padding: 14px;
+            }
+            .page-header {
+                margin-bottom: 18px;
+            }
+            .page-header h1,
+            .page-header .display-title {
+                font-size: 1.8rem !important;
+            }
+            .login-wrapper {
+                padding: 14px;
+            }
+            .login-card {
+                padding: 26px 22px;
+            }
+            .auth-card-pane {
+                padding: 16px;
+            }
+            .auth-visual {
+                min-height: 220px;
+                padding: 18px;
+            }
+            .auth-copy {
+                padding: 18px 16px;
+            }
+            .auth-copy h1 {
+                font-size: 1.75rem !important;
+                margin-bottom: 10px;
+            }
+            .stat-card h3 {
+                font-size: 1.7rem;
+            }
+            .btn,
+            .btn-sm {
+                width: 100%;
+                justify-content: center;
+            }
+            .d-flex.gap-1,
+            .d-flex.gap-2,
+            .d-flex.gap-3 {
+                row-gap: 8px;
+            }
+            .table-responsive {
+                overflow-x: auto;
             }
         }
     </style>
@@ -503,17 +602,40 @@
             <!-- Main area -->
             <div class="col-md-10 offset-md-2 main-content">
                 <!-- top nav for mobile -->
-                <nav class="navbar navbar-light d-md-none mb-3" style="background:#2c3e50; border-radius:8px;">
+                <nav class="navbar navbar-light d-md-none mb-3 mobile-topbar">
                     <div class="container-fluid">
-                        <span class="navbar-brand text-white"><i class="bi bi-briefcase-fill"></i> PlaceWise</span>
+                        <span class="navbar-brand mobile-brand"><i class="bi bi-briefcase-fill"></i> PlaceWise</span>
                         <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav">
                             <i class="bi bi-list"></i>
                         </button>
                     </div>
                     <div class="collapse w-100" id="mobileNav">
-                        <div class="p-2">
-                            {% block mobile_nav %}{% endblock %}
-                            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-light btn-sm mt-2 w-100">Logout</a>
+                        <div class="mobile-nav-wrap">
+                            <div class="mobile-nav-list">
+                                {% if current_user.is_authenticated %}
+                                    {% if current_user.role == 'admin' %}
+                                    <a href="{{ url_for('admin.dashboard') }}" class="mobile-nav-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                                    <a href="{{ url_for('admin.companies') }}" class="mobile-nav-link"><i class="bi bi-building"></i> Companies</a>
+                                    <a href="{{ url_for('admin.students') }}" class="mobile-nav-link"><i class="bi bi-people"></i> Students</a>
+                                    <a href="{{ url_for('admin.drives') }}" class="mobile-nav-link"><i class="bi bi-megaphone"></i> Placement Drives</a>
+                                    <a href="{{ url_for('admin.applications') }}" class="mobile-nav-link"><i class="bi bi-file-earmark-text"></i> Applications</a>
+                                    <a href="{{ url_for('admin.reports') }}" class="mobile-nav-link"><i class="bi bi-graph-up"></i> Reports</a>
+                                    {% elif current_user.role == 'company' %}
+                                    <a href="{{ url_for('company.dashboard') }}" class="mobile-nav-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                                    <a href="{{ url_for('company.profile') }}" class="mobile-nav-link"><i class="bi bi-building"></i> Profile</a>
+                                    <a href="{{ url_for('company.create_drive') }}" class="mobile-nav-link"><i class="bi bi-plus-circle"></i> New Drive</a>
+                                    {% elif current_user.role == 'student' %}
+                                    <a href="{{ url_for('student.dashboard') }}" class="mobile-nav-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                                    <a href="{{ url_for('student.drives') }}" class="mobile-nav-link"><i class="bi bi-megaphone"></i> Browse Drives</a>
+                                    <a href="{{ url_for('student.applications') }}" class="mobile-nav-link"><i class="bi bi-file-earmark-text"></i> My Applications</a>
+                                    <a href="{{ url_for('student.history') }}" class="mobile-nav-link"><i class="bi bi-clock-history"></i> History</a>
+                                    <a href="{{ url_for('student.profile') }}" class="mobile-nav-link"><i class="bi bi-person"></i> Profile</a>
+                                    {% endif %}
+                                    <a href="{{ url_for('auth.logout') }}" class="mobile-nav-link logout-link"><i class="bi bi-box-arrow-left"></i> Logout</a>
+                                {% else %}
+                                    {% block mobile_nav %}{% endblock %}
+                                {% endif %}
+                            </div>
                         </div>
                     </div>
                 </nav>

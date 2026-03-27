@@ -72,6 +72,85 @@
     </div>
 </div>
 
+<div class="row mb-4">
+    <div class="col-lg-5 mb-3 mb-lg-0">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="eyebrow mb-1">Updates</div>
+                <h5 class="mb-0">Recent notifications</h5>
+            </div>
+            <div class="card-body">
+                {% if notifications %}
+                    <div class="d-grid gap-3">
+                        {% for item in notifications %}
+                        <div class="panel-note">
+                            <strong class="d-block mb-1">{{ item['title'] }}</strong>
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div>{{ item['message'] }}</div>
+                                {% if not item['is_read'] %}
+                                <span class="badge bg-danger">New</span>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center gap-3 mt-2">
+                                <small class="text-muted">{{ item['created_at'][:16].replace('T', ' ') if item['created_at'] else '-' }}</small>
+                                {% if item['link'] %}
+                                <a href="{{ item['link'] }}" class="text-decoration-none">Open</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">Status updates from companies will show up here.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <div class="eyebrow mb-1">Applied drives</div>
+                        <h5 class="mb-0">Current application status</h5>
+                    </div>
+                    <a href="{{ url_for('student.applications') }}" class="btn btn-sm btn-outline-primary">Open full tracker</a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                {% if applications %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Job Title</th>
+                                <th>Company</th>
+                                <th>Your Status</th>
+                                <th>Drive</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for a in applications[:5] %}
+                            <tr>
+                                <td>{{ a['job_title'] }}</td>
+                                <td>{{ a['company_name'] }}</td>
+                                <td><span class="badge badge-{{ a['status'] }}">{{ a['status']|capitalize }}</span></td>
+                                <td><span class="badge badge-{{ a['drive_status'] if a['drive_status'] in ['approved', 'closed', 'pending'] else 'pending' }}">{{ a['drive_status']|capitalize }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="card-body">
+                    <p class="text-muted mb-0">Once you apply to a drive, its latest status will appear here.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
 {% if applications %}
 <div class="card mb-4">
     <div class="card-header">

@@ -60,7 +60,7 @@ def dashboard():
 
     # my applications
     my_applications = db.execute('''
-        SELECT a.*, pd.job_title, c.company_name, pd.package, pd.location
+        SELECT a.*, pd.job_title, c.company_name, pd.package, pd.location, pd.status as drive_status
         FROM application a
         JOIN placement_drive pd ON a.drive_id = pd.id
         JOIN company c ON pd.company_id = c.id
@@ -73,6 +73,16 @@ def dashboard():
     total_applied = len(my_applications)
     shortlisted = sum(1 for a in my_applications if a['status'] == 'shortlisted')
     selected = sum(1 for a in my_applications if a['status'] == 'selected')
+    notifications = db.execute(
+        '''
+        SELECT id, title, message, is_read, link, created_at
+        FROM notification
+        WHERE user_id = ? AND user_role = 'student'
+        ORDER BY created_at DESC
+        LIMIT 5
+        ''',
+        (current_user.id,)
+    ).fetchall()
 
     return render_template('student/dashboard.html',
                            student=student,
@@ -81,7 +91,8 @@ def dashboard():
                            applied_drive_ids=applied_drive_ids,
                            total_applied=total_applied,
                            shortlisted=shortlisted,
-                           selected=selected)
+                           selected=selected,
+                           notifications=notifications)
 
 
 @student_bp.route('/profile', methods=['GET', 'POST'])
@@ -284,6 +295,11 @@ def apply_drive(drive_id):
 @student_required
 def applications():
     db = get_db()
+    db.execute(
+        "UPDATE notification SET is_read = 1 WHERE user_id = ? AND user_role = 'student'",
+        (current_user.id,)
+    )
+    db.commit()
     apps = db.execute('''
         SELECT a.*, pd.job_title, pd.package, pd.location, pd.job_type,
                c.company_name, pd.status as drive_status

@@ -120,6 +120,24 @@ def init_db():
         )
     ''')
 
+    db.execute('''
+        CREATE TABLE IF NOT EXISTS notification (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            user_role TEXT NOT NULL,
+            title TEXT NOT NULL,
+            message TEXT NOT NULL,
+            is_read INTEGER DEFAULT 0,
+            link TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    ensure_column(db, 'notification', 'user_id', 'INTEGER')
+    ensure_column(db, 'notification', 'user_role', "TEXT DEFAULT 'student'")
+    ensure_column(db, 'notification', 'title', "TEXT DEFAULT 'Update'")
+    ensure_column(db, 'notification', 'link', 'TEXT')
+    db.execute('CREATE INDEX IF NOT EXISTS idx_notification_user ON notification(user_id, user_role)')
+
     # seed admin if first run
     existing = db.execute('SELECT id FROM admin WHERE username = ?', ('admin',)).fetchone()
     if not existing:

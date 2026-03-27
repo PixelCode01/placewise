@@ -28,6 +28,9 @@ def company_required(f):
         if not company['is_active']:
             flash('Your account is deactivated. Contact admin.', 'danger')
             return redirect(url_for('auth.logout'))
+        if company['approval_status'] != 'approved':
+            flash('Your company account is not approved for access.', 'warning')
+            return redirect(url_for('auth.logout'))
         return f(*args, **kwargs)
     return decorated
 
@@ -243,8 +246,10 @@ def update_application_status(app_id):
 
     # verify this is our application
     app_row = db.execute('''
-        SELECT a.drive_id, pd.status as drive_status FROM application a
+        SELECT a.drive_id, a.student_id, a.status as current_status, pd.job_title, c.company_name, pd.status as drive_status
+        FROM application a
         JOIN placement_drive pd ON a.drive_id = pd.id
+        JOIN company c ON pd.company_id = c.id
         WHERE a.id = ? AND pd.company_id = ?
     ''', (app_id, current_user.id)).fetchone()
 
@@ -254,8 +259,23 @@ def update_application_status(app_id):
     if app_row['drive_status'] != 'approved':
         flash('You can update applications only for approved drives.', 'warning')
         return redirect(url_for('company.view_drive', drive_id=app_row['drive_id']))
+    if app_row['current_status'] == new_status:
+        flash('Application already has this status.', 'info')
+        return redirect(url_for('company.view_drive', drive_id=app_row['drive_id']))
 
     db.execute('UPDATE application SET status = ? WHERE id = ?', (new_status, app_id))
+    db.execute(
+        '''
+        INSERT INTO notification (user_id, user_role, title, message, link)
+        VALUES (?, 'student', ?, ?, ?)
+        ''',
+        (
+            app_row['student_id'],
+            'Application update',
+            f"{app_row['company_name']} updated your application for {app_row['job_title']} to {new_status}.",
+            url_for('student.applications')
+        )
+    )
     db.commit()
     flash(f'Application status updated to {new_status}.', 'success')
     return redirect(url_for('company.view_drive', drive_id=app_row['drive_id']))

@@ -1,9 +1,9 @@
 import sqlite3
 from werkzeug.security import generate_password_hash
-import os
+from database import DATABASE
 
 def reset_admin_password():
-    db_path = os.path.join(os.path.dirname(__file__), 'placement.db')
+    db_path = DATABASE
     if not os.path.exists(db_path):
         print("Database not found.")
         return

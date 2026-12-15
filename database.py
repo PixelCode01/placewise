@@ -3,7 +3,7 @@ import os
 from flask import g
 from werkzeug.security import generate_password_hash
 
-DATABASE = os.path.join(os.path.dirname(__file__), 'placement.db')
+DATABASE = os.environ.get('PLACEWISE_DB', os.path.join(os.path.dirname(__file__), 'placement.db'))
 
 
 def ensure_column(db, table, column, definition):

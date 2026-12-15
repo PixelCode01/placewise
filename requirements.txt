@@ -1,4 +1,4 @@
-flask
-flask-login
-flask-wtf
-werkzeug
+flask>=3.0,<4
+flask-login>=0.6.3,<0.7
+flask-wtf>=1.2,<2
+werkzeug>=3.0,<4

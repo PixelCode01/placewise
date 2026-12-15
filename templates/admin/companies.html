@@ -48,7 +48,7 @@
 
 <div class="card">
     <div class="card-body p-0">
-        <form method="POST" action="{{ url_for('admin.bulk_company_action') }}" id="bulk-company-form"></form>
+        <form method="POST" action="{{ url_for('admin.bulk_company_action') }}" id="bulk-company-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>
         <div class="p-3 border-bottom d-flex gap-2 bg-light pe-3">
                 <button type="submit" name="action" value="approve" form="bulk-company-form" class="btn btn-sm btn-success bulk-action-btn">Approve
                     selected</button>
@@ -110,11 +110,13 @@
                                 <form method="POST"
                                     action="{{ url_for('admin.approve_company', company_id=c['id']) }}"
                                     style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button class="btn btn-success btn-sm">Approve</button>
                                 </form>
                                 <form method="POST"
                                     action="{{ url_for('admin.reject_company', company_id=c['id']) }}"
                                     style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button class="btn btn-warning btn-sm">Reject</button>
                                 </form>
                                 {% endif %}
@@ -123,6 +125,7 @@
                                 <form method="POST"
                                     action="{{ url_for('admin.blacklist_company', company_id=c['id']) }}"
                                     style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button
                                         class="btn btn-sm {% if c['is_blacklisted'] %}btn-outline-dark{% else %}btn-dark{% endif %}">
                                         {% if c['is_blacklisted'] %}Unblacklist{% else %}Blacklist{% endif %}
@@ -131,6 +134,7 @@
                                 <form method="POST"
                                     action="{{ url_for('admin.toggle_company_active', company_id=c['id']) }}"
                                     style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button class="btn btn-sm btn-outline-secondary">
                                         {% if c['is_active'] %}Deactivate{% else %}Activate{% endif %}
                                     </button>
@@ -139,6 +143,7 @@
                                     action="{{ url_for('admin.delete_company', company_id=c['id']) }}"
                                     style="display:inline;"
                                     onsubmit="return confirm('Delete this company and all related data?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button class="btn btn-sm btn-danger">Delete</button>
                                 </form>
                             </div>

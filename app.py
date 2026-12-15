@@ -1,15 +1,21 @@
 import os
+import secrets
 from flask import Flask, redirect, url_for, flash, g, abort, send_from_directory
-from flask_login import LoginManager, login_required, current_user
+from flask_login import LoginManager, UserMixin, login_required, current_user
+from flask_wtf.csrf import CSRFProtect
 from database import init_db, get_db
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'placewisekey')
+# Set SECRET_KEY in production. The random fallback is fine for local use but
+# logs everyone out whenever the process restarts.
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
 app.config['UPLOAD_FOLDER'] = os.path.join(os.path.dirname(__file__), 'static', 'uploads')
 app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024  # 5mb
 
 # create upload folder if not there
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
+csrf = CSRFProtect(app)
 
 login_manager = LoginManager()
 login_manager.init_app(app)
@@ -19,30 +25,27 @@ login_manager.login_message_category = 'warning'
 
 
 # user object for flask-login session
-class User:
+class User(UserMixin):
     def __init__(self, id, username, role, is_active=True):
         self.id = id
         self.username = username
         self.role = role
         self._is_active = is_active
 
-    def is_authenticated(self):
-        return True
-
+    # flask-login reads these as properties. They used to be plain methods,
+    # which are always truthy, so is_active was never actually False.
+    @property
     def is_active(self):
         return self._is_active
 
-    def is_anonymous(self):
-        return False
-
     def get_id(self):
-        return str(self.id) + ':' + self.role
+        return f'{self.id}:{self.role}'
 
 
 @login_manager.user_loader
 def load_user(user_id):
     parts = user_id.split(':')
-    if len(parts) != 2:
+    if len(parts) != 2 or not parts[0].isdigit():
         return None
     uid, role = int(parts[0]), parts[1]
     db = get_db()
@@ -124,7 +127,6 @@ def uploaded_file(filename):
 
 @app.route('/favicon.ico')
 def favicon():
-    import urllib.parse
     return app.response_class(b"", content_type="image/x-icon")
 
 
@@ -135,7 +137,10 @@ def close_connection(exception):
         db.close()
 
 
+# Create tables / run small migrations on import so this also happens under
+# a WSGI server (PythonAnywhere, gunicorn), not only with `python app.py`.
+init_db()
+
+
 if __name__ == '__main__':
-    with app.app_context():
-        init_db()
     app.run(debug=os.environ.get('FLASK_DEBUG') == '1', port=5000)

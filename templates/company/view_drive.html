@@ -87,6 +87,7 @@
                         <td><span class="badge badge-{{ a['status'] }}">{{ a['status']|capitalize }}</span></td>
                         <td>
                             <form method="POST" action="{{ url_for('company.update_application_status', app_id=a['id']) }}" class="d-flex gap-1">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <select name="status" class="form-select form-select-sm" style="width:auto;">
                                     <option value="shortlisted" {% if a['status'] == 'shortlisted' %}selected{% endif %}>Shortlist</option>
                                     <option value="selected" {% if a['status'] == 'selected' %}selected{% endif %}>Select</option>

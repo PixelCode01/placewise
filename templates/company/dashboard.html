@@ -110,12 +110,14 @@
                                 {% if d['status'] == 'approved' %}
                                 <form method="POST" action="{{ url_for('company.close_drive', drive_id=d['id']) }}"
                                     style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button class="btn btn-sm btn-outline-secondary">Close</button>
                                 </form>
                                 {% endif %}
                                 <form method="POST" action="{{ url_for('company.delete_drive', drive_id=d['id']) }}"
                                     style="display:inline;"
                                     onsubmit="return confirm('Delete this drive? All applicant data will be permanently lost.');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button class="btn btn-sm btn-outline-danger">Delete</button>
                                 </form>
                             </div>

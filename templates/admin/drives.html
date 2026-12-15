@@ -71,9 +71,11 @@
                         <td>
                             {% if d['status'] == 'pending' %}
                             <form method="POST" action="{{ url_for('admin.approve_drive', drive_id=d['id']) }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button class="btn btn-success btn-sm">Approve</button>
                             </form>
                             <form method="POST" action="{{ url_for('admin.reject_drive', drive_id=d['id']) }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button class="btn btn-warning btn-sm">Reject</button>
                             </form>
                             {% else %}

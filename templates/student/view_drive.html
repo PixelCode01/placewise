@@ -23,6 +23,7 @@
         <span class="badge bg-secondary">Already Applied</span>
         {% else %}
         <form method="POST" action="{{ url_for('student.apply_drive', drive_id=drive['id']) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="btn btn-success">Apply now</button>
         </form>
         {% endif %}

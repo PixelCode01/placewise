@@ -117,6 +117,7 @@
     <div class="card-body">
         <p class="text-muted mb-3">Use a strong password here, especially if multiple staff members handle approvals.</p>
         <form method="POST" action="{{ url_for('admin.change_password') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="input-group" style="max-width: 400px;">
                 <input type="password" name="new_password" class="form-control" placeholder="New Admin Password" required>
                 <button class="btn btn-warning" type="submit">Change Password</button>
